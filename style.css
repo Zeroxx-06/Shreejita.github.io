@@ -12,7 +12,7 @@ body{background:#080b10}
 .final-section{background:linear-gradient(135deg,#f8eeed,#e9dfe2)}
 .topbar{background:rgba(8,11,16,.72);transition:background .3s,box-shadow .3s}
 .topbar.scrolled{background:rgba(8,11,16,.92);box-shadow:0 12px 35px #0004}
-.garden-layer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;contain:strict}
+.garden-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
 .garden-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 0 30%,#243c3020,transparent 42%),radial-gradient(ellipse at 100% 70%,#d18ca51a,transparent 40%);opacity:.9}
 .garden-flower{position:absolute;width:clamp(92px,15vw,220px);height:auto;opacity:.22;filter:drop-shadow(0 15px 30px #0008);transform-origin:50% 85%;animation:lilySway var(--sway,9s) ease-in-out infinite alternate}
 .garden-flower.left{left:-4.5vw}.garden-flower.right{right:-4.5vw;transform:scaleX(-1);animation-name:lilySwayFlip}
@@ -62,3 +62,5 @@ body{background:#080b10}
 @media(max-width:650px){.garden-flower{opacity:.15;width:105px}.garden-flower.left{left:-30px}.garden-flower.right{right:-30px}.garden-bee{transform:scale(.8)}.timeline{padding-left:4px}.timeline-item,.timeline-item:nth-child(even){width:88%;margin-left:12%;padding:0 0 46px 28px;min-height:140px}.timeline-item:nth-child(4n+2),.timeline-item:nth-child(4n+3){margin-left:4%;width:88%;padding-left:28px}.timeline-item:after,.timeline-item:nth-child(even):after{left:7px;right:auto}.timeline-route{left:0}.timeline-item p{max-width:260px}.hero-lily-bouquet svg{width:60%}.hero-art canvas{display:none}}
 @media(prefers-reduced-motion:reduce){.garden-layer,.garden-layer *,.hero-lily-bouquet *{animation:none!important;transition:none!important}.garden-layer{opacity:.7}.custom-cursor{display:none}}
 body.garden-paused .garden-layer *,body.garden-paused .hero-lily-bouquet *,body.garden-paused .ambient-petals *{animation-play-state:paused!important}
+
+.site-shell,.opening{position:relative;z-index:1}.ambient-petals{z-index:2}.timeline-item.milestone-current:after{background:#eacb79;box-shadow:0 0 0 7px #eacb7930,0 0 18px #eacb79}.timeline-item.milestone-current .timeline-age{color:#9a596f}
