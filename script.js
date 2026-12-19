@@ -426,11 +426,15 @@ function initGardenSystem() {
   if(pollen&&!pollen.children.length){for(let i=0;i<42;i++){const mote=document.createElement('i');mote.className='garden-pollen';mote.style.left=(Math.random()*100)+'%';mote.style.top=(Math.random()*100)+'%';mote.style.setProperty('--duration',(9+Math.random()*12)+'s');mote.style.animationDelay=(-Math.random()*18)+'s';pollen.append(mote);}}
 }
 function initNavigation() {
-  $('.desktop-nav a,.wordmark[href^="#"],a.pill-button[href^="#"],#backToTop').forEach(link=>{
-    if(link.dataset.navBound==='1')return;link.dataset.navBound='1';
+  $$('.desktop-nav a,.wordmark[href^="#"],a.pill-button[href^="#"],#backToTop').forEach(link=>{
+    if(link.dataset.navBound==='1')return;
+    link.dataset.navBound='1';
     link.addEventListener('click',event=>{
-      const href=link.getAttribute('href'),target=href&&$(href);if(!target)return;
-      event.preventDefault();safeScroll(target);
+      const href=link.getAttribute('href');
+      const target=href&&$(href);
+      if(!target)return;
+      event.preventDefault();
+      safeScroll(target);
     });
   });
 }
