@@ -473,10 +473,10 @@ function initNavigation() {
 function initBirthdayVideoIntro() {
   const overlay=$('#birthdayVideoIntro'),video=$('#birthdayIntroVideo');
   if(!overlay||!video)return;
-  let finished=false,started=false,failTimer=0;
+  let finished=false;
   const sound=$('#birthdayIntroSound'),skip=$('#birthdayIntroSkip');
   const finishIntro=()=>{
-    if(finished)return;finished=true;clearTimeout(failTimer);
+    if(finished)return;finished=true;
     try{video.pause();}catch(_){}
     const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
     overlay.classList.add('is-leaving');
@@ -485,25 +485,30 @@ function initBirthdayVideoIntro() {
   };
   if(skip)skip.addEventListener('click',finishIntro,{once:true});
   video.addEventListener('ended',finishIntro,{once:true});
-  video.addEventListener('error',finishIntro,{once:true});
-  video.querySelectorAll('source').forEach(source=>source.addEventListener('error',finishIntro,{once:true}));
-  video.addEventListener('playing',()=>{started=true;clearTimeout(failTimer);},{once:true});
+  video.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';},{once:true});
+  video.querySelectorAll('source').forEach(source=>source.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';},{once:true}));
+  video.addEventListener('playing',()=>{video.controls=false;},{once:true});
   if(sound)sound.addEventListener('click',async()=>{
     try{video.muted=false;video.volume=1;await video.play();sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}
-    catch(_){video.muted=true;sound.textContent='♫ Enable sound';}
+    catch(_){video.controls=true;sound.textContent='Tap play to start video';}
   });
-  video.addEventListener('canplay',()=>clearTimeout(failTimer));
-  video.addEventListener('stalled',()=>{failTimer=setTimeout(()=>{if(!started)finishIntro();},18000);},{once:true});
   const attempt=async()=>{
     try{video.muted=false;video.volume=1;await video.play();if(sound){sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}}
-    catch(_){video.muted=true;try{await video.play();if(sound)sound.textContent='♫ Enable sound';}catch(__){finishIntro();}}
+    catch(_){
+      video.muted=true;
+      try{await video.play();if(sound)sound.textContent='♫ Enable sound';}
+      catch(__){
+        video.controls=true;
+        if(sound)sound.textContent='Tap play to start video';
+      }
+    }
   };
   if(sound)sound.hidden=false;
   attempt();
-  document.addEventListener('visibilitychange',()=>{if(!finished&&!document.hidden&&!video.ended&&video.paused&&video.readyState>=2)video.play().catch(()=>{});});
-  failTimer=setTimeout(()=>{if(!started)finishIntro();},8000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!finished&&!document.hidden&&!video.ended&&video.paused&&video.readyState>=2)video.play().catch(()=>{video.controls=true;});
+  });
 }
-
 function init() {
   if(document.documentElement.dataset.birthdayInitialized==='1')return;
   document.documentElement.dataset.birthdayInitialized='1';
