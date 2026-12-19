@@ -405,6 +405,16 @@ function initBackgroundAnimation() {
   function draw(now){if(document.hidden){worldFrame=requestAnimationFrame(draw);return;}const dt=Math.min(40,now-(last||now));last=now;time+=dt;if(!animationsPaused){ctx.clearRect(0,0,w,h);particles.forEach(p=>{p.y-=p.v*dt/16;if(p.y<0)p.y=h;ctx.globalAlpha=.12+.12*Math.sin(time*.001+p.x);ctx.fillStyle='#e7c276';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;}worldFrame=requestAnimationFrame(draw);}
   worldFrame=requestAnimationFrame(draw);
 }
+
+function initHeroBouquet() {
+  const host=$('.hero-art');if(!host||host.querySelector('.hero-lily-bouquet'))return;
+  const wrap=document.createElement('div');wrap.className='hero-lily-bouquet';wrap.setAttribute('aria-hidden','true');
+  const flower=(tone,rotate,scale)=>'<svg viewBox="0 0 180 230" style="--flower-tone:'+tone+';transform:rotate('+rotate+'deg) scale('+scale+')" focusable="false"><path d="M90 220 Q84 160 92 92" fill="none" stroke="#718a69" stroke-width="5"/><path d="M90 190 Q30 150 22 176 Q54 205 90 190Z" fill="#49684d" stroke="#8da27e" stroke-width="2"/><path d="M92 210 Q145 155 158 178 Q132 210 92 210Z" fill="#49684d" stroke="#8da27e" stroke-width="2"/><g fill="'+tone+'" stroke="#fff0f4" stroke-opacity=".8" stroke-width="2"><path d="M90 112 C25 88 30 20 70 38 C85 47 90 77 90 112Z"/><path d="M90 112 C155 88 150 20 110 38 C95 47 90 77 90 112Z"/><path d="M90 112 C40 48 75 0 90 35 C105 0 140 48 90 112Z"/><path d="M90 112 C45 115 52 165 83 145Z" opacity=".8"/><path d="M90 112 C135 115 128 165 97 145Z" opacity=".8"/></g><circle cx="90" cy="105" r="8" fill="#eacb79"/><path d="M90 105L72 80M90 105L108 78M90 105L118 96M90 105L62 96" stroke="#d5a85f" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  wrap.innerHTML=flower('#f0c5d2',-18,.86)+flower('#fff0e9',-4,1.02)+flower('#eaa9c0',17,.9)+flower('#f7d6df',-29,.7)+flower('#f1c1ce',25,.72);
+  host.append(wrap);
+  const canvas=$('#bouquetCanvas');if(canvas)canvas.style.display='none';
+}
+
 function initGardenSystem() {
   const lilies=$('#worldLilies'),bees=$('#worldBees');
   if(lilies&&!lilies.children.length){
@@ -428,23 +438,13 @@ function init() {
   if(document.documentElement.dataset.birthdayInitialized==='1')return;
   document.documentElement.dataset.birthdayInitialized='1';
   loadSavedPersonalization();
-  initTimeline();
-  initBirthdaySettings();
-  initPhotoEffects();
-  initUploads();
-  initMusic();
-  initMotionToggle();
-  initGift();
-  initNavigation();
-  initButterflySystem();
-  initBackgroundAnimation();
-  initGardenSystem();
-  loadMedia();
-  setupScrollScenes();
+  const steps=[initTimeline,initBirthdaySettings,initPhotoEffects,initUploads,initMusic,initMotionToggle,initGift,initNavigation,initButterflySystem,initBackgroundAnimation,initGardenSystem,initHeroBouquet,setupScrollScenes];
+  steps.forEach(step=>{try{step();}catch(error){console.error('Birthday feature initialization failed: '+step.name,error);}});
+  loadMedia().catch(error=>console.error('Saved media restore failed',error));
   window.setInterval(updateUnlock,30000);
   const main=$('#mainContent');if(main){main.style.display='block';main.removeAttribute('inert');main.setAttribute('aria-hidden','false');}
   setupScrollScenes();
-  window.setTimeout(()=>{if(window.ScrollTrigger)try{ScrollTrigger.refresh();}catch(error){console.warn('ScrollTrigger refresh skipped',error);}buildTimelineRoute();},120);
+  window.setTimeout(()=>{if(window.ScrollTrigger)try{ScrollTrigger.refresh();}catch(error){console.warn('ScrollTrigger refresh skipped',error);}try{buildTimelineRoute();}catch(error){console.warn('Timeline route fallback',error);}},250);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
