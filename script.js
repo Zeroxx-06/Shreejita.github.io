@@ -253,7 +253,7 @@ function replayJourney() {
 
 function setupScrollScenes() {
   if(scrollObserver){scrollObserver.disconnect();scrollObserver=null;}
-  const revealItems=$$('.reveal,.section-pad,.timeline-item,.portrait-card,.letter-card,.final-copy,.final-photo-wrap');
+  const revealItems=$('.reveal,.section-pad,.portrait-card,.letter-card,.final-copy,.final-photo-wrap');
   if(hasGSAP&&hasScrollTrigger&&!reduceMotion){
     try {
       ScrollTrigger.getAll().forEach(trigger=>{if(trigger.vars&&trigger.vars.id==='birthday-reveal')trigger.kill();});
