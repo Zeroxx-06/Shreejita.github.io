@@ -36,6 +36,21 @@ function toast(message) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 function safeScroll(el) { if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }
+
+/* Intro-completion hook: hero entrance choreography must wait until the
+   birthday video overlay is dismissed, or it would play behind it. */
+const introState = { done: false, fns: [] };
+function markIntroDone() {
+  if (introState.done) return;
+  introState.done = true;
+  introState.fns.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } });
+  introState.fns.length = 0;
+}
+function whenIntroGone(fn) {
+  const overlay = document.getElementById('birthdayVideoIntro');
+  if (introState.done || !overlay) { introState.done = true; fn(); return; }
+  introState.fns.push(fn);
+}
 function loadSavedPersonalization() {
   try {
     const saved = JSON.parse(localStorage.getItem('birthday-personalization') || '{}');
@@ -234,7 +249,7 @@ function runGiftSequence() {
     gsap.timeline({onComplete:showGiftReveal})
       .to(stage,{scale:1.05,duration:.4,ease:'power2.out'})
       .to(stage,{filter:'brightness(1.45)',duration:.5},'<')
-      .to(ribbons,{scale:.2,rotation:35,opacity:0,stagger:.08,duration:.55,ease:'back.in(1.5)'},'-.1')
+      .to(ribbons,{scale:.2,rotation:35,opacity:0,stagger:.08,duration:.55,ease:'back.in(1.5)'},'-=.1')
       .to(lid,{y:-55,rotationX:-120,transformOrigin:'50% 100%',duration:1,ease:'power3.inOut'},'-.15')
       .to(sparkles,{scale:2.2,opacity:1,stagger:.06,duration:.4,y:-30},'-.55')
       .to(sparkles,{opacity:0,y:-85,duration:.8,stagger:.04},'-.15')
@@ -253,7 +268,7 @@ function replayJourney() {
 
 function setupScrollScenes() {
   if(scrollObserver){scrollObserver.disconnect();scrollObserver=null;}
-  const revealItems=$('.reveal,.section-pad,.portrait-card,.letter-card,.final-copy,.final-photo-wrap');
+  const revealItems=$$('.reveal,.section-pad,.portrait-card,.letter-card,.final-copy,.final-photo-wrap');
   if(hasGSAP&&hasScrollTrigger&&!reduceMotion){
     try {
       ScrollTrigger.getAll().forEach(trigger=>{if(trigger.vars&&trigger.vars.id==='birthday-reveal')trigger.kill();});
@@ -296,7 +311,7 @@ function initTimeline() {
 }
 function buildTimelineRoute() {
   const container=$('#timeline');if(!container)return;
-  const items=$('.timeline-item',container);if(!items.length)return;
+  const items=$$('.timeline-item',container);if(!items.length)return;
   let svg=$('.timeline-route',container);
   if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('timeline-route');svg.setAttribute('aria-hidden','true');container.prepend(svg);}
   const width=Math.max(1,container.clientWidth),height=Math.max(1,container.scrollHeight);
@@ -425,37 +440,272 @@ function initBackgroundAnimation() {
   worldFrame=requestAnimationFrame(draw);
 }
 
-function initHeroBouquet() {
-  const host=$('.hero-art');if(!host||host.querySelector('.hero-lily-bouquet'))return;
-  const wrap=document.createElement('div');wrap.className='hero-lily-bouquet';wrap.setAttribute('aria-hidden','true');
-  const flower=(tone,rotate,scale)=>'<svg viewBox="0 0 180 230" style="--flower-tone:'+tone+';transform:rotate('+rotate+'deg) scale('+scale+')" focusable="false"><path d="M90 220 Q84 160 92 92" fill="none" stroke="#718a69" stroke-width="5"/><path d="M90 190 Q30 150 22 176 Q54 205 90 190Z" fill="#49684d" stroke="#8da27e" stroke-width="2"/><path d="M92 210 Q145 155 158 178 Q132 210 92 210Z" fill="#49684d" stroke="#8da27e" stroke-width="2"/><g fill="'+tone+'" stroke="#fff0f4" stroke-opacity=".8" stroke-width="2"><path d="M90 112 C25 88 30 20 70 38 C85 47 90 77 90 112Z"/><path d="M90 112 C155 88 150 20 110 38 C95 47 90 77 90 112Z"/><path d="M90 112 C40 48 75 0 90 35 C105 0 140 48 90 112Z"/><path d="M90 112 C45 115 52 165 83 145Z" opacity=".8"/><path d="M90 112 C135 115 128 165 97 145Z" opacity=".8"/></g><circle cx="90" cy="105" r="8" fill="#eacb79"/><path d="M90 105L72 80M90 105L108 78M90 105L118 96M90 105L62 96" stroke="#d5a85f" stroke-width="2.5" stroke-linecap="round"/></svg>';
-  wrap.innerHTML=flower('#f0c5d2',-18,.86)+flower('#fff0e9',-4,1.02)+flower('#eaa9c0',17,.9)+flower('#f7d6df',-29,.7)+flower('#f1c1ce',25,.72);
-  host.append(wrap);
-  const canvas=$('#bouquetCanvas');if(canvas)canvas.style.display='none';
+/* ============================================================
+   AMBIENT PETALS — scroll-linked petal drift (replaces the old
+   background lily garden with a light, non-blocking layer)
+   ============================================================ */
+function initAmbientPetals() {
+  const host = $('#ambientPetals');
+  if (!host || host.dataset.petalInit) return;
+  host.dataset.petalInit = '1';
+  host.replaceChildren();
+  const mobile = window.innerWidth < 650;
+  const count = mobile ? 9 : 16;
+  const colors = ['#f4b9cc', '#f6c8d6', '#eeaac1', '#fbd9e2'];
+  for (let i = 0; i < count; i++) {
+    const wrap = document.createElement('i'); wrap.className = 'drift-petal-wrap';
+    wrap.style.left = (Math.random() * 100).toFixed(2) + '%';
+    wrap.style.setProperty('--drift-mul', ((Math.random() < .5 ? -1 : 1) * (.35 + Math.random() * .85)).toFixed(2));
+    const petal = document.createElement('i'); petal.className = 'drift-petal';
+    const s = 6 + Math.random() * 7;
+    petal.style.width = s.toFixed(1) + 'px'; petal.style.height = (s * 1.3).toFixed(1) + 'px';
+    petal.style.background = colors[i % colors.length];
+    petal.style.setProperty('--petal-o', (0.24 + Math.random() * 0.26).toFixed(2));
+    petal.style.setProperty('--fall-dur', (12 + Math.random() * 11).toFixed(1) + 's');
+    petal.style.animationDelay = (-Math.random() * 22).toFixed(1) + 's';
+    wrap.append(petal); host.append(wrap);
+  }
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      host.style.setProperty('--scroll-x', (window.scrollY * 0.06).toFixed(1) + 'px');
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
-function initGardenSystem() {
-  const lilies=$('#worldLilies'),bees=$('#worldBees');
-  if(lilies&&!lilies.children.length){
-    const positions=[
-      ['2%','8%'],['18%','24%'],['78%','7%'],['92%','28%'],['-3%','48%'],['82%','55%'],
-      ['12%','76%'],['66%','82%'],['36%','4%'],['48%','36%'],['28%','60%'],['98%','78%'],
-      ['5%','92%'],['72%','96%'],['55%','14%'],['-4%','68%'],['88%','43%'],['39%','91%'],
-      ['22%','-8%'],['61%','62%'],['100%','12%'],['-5%','28%'],['45%','72%'],['14%','42%']
-    ];
-    positions.forEach(([left,top],i)=>{
-      const flower=document.createElement('div');flower.className='world-lily';flower.style.left=left;flower.style.top=top;
-      flower.style.setProperty('--flower-scale',String(.72+(i%5)*.12));flower.style.animationDelay=(-i*1.37)+'s';
-      flower.innerHTML='<svg viewBox="0 0 100 120" aria-hidden="true"><path class="lily-stem" d="M50 120 Q45 80 50 35"/><path class="lily-leaf" d="M48 90 Q5 55 8 82 Q28 105 48 90Z"/><path class="lily-leaf" d="M52 101 Q95 65 92 91 Q72 113 52 101Z"/><g class="petal-open" fill="'+(i%3===0?'#fff0e9':i%3===1?'#f1bfd0':'#e9a8c1')+'"><path class="lily-petal" d="M50 42 C5 28 8 -8 38 8 C47 15 50 27 50 42Z"/><path class="lily-petal" d="M50 42 C95 28 92 -8 62 8 C53 15 50 27 50 42Z"/><path class="lily-petal" d="M50 42 C24 5 40 -22 50 0 C60 -22 76 5 50 42Z"/><path class="lily-petal" d="M50 42 C4 60 12 92 38 72 C46 64 49 52 50 42Z"/><path class="lily-petal" d="M50 42 C96 60 88 92 62 72 C54 64 51 52 50 42Z"/></g><circle class="lily-center" cx="50" cy="40" r="5"/><path class="lily-stamen" d="M50 40L37 20M50 40L63 19M50 40L70 31M50 40L30 31"/></svg>';
-      lilies.append(flower);
+/* ============================================================
+   FLOWER TOUCH — every tap on the page answers with petals,
+   a soft ripple and (sometimes) a tiny blooming flower.
+   Never intercepts clicks, never blocks scrolling.
+   ============================================================ */
+function initFlowerTouch() {
+  if ($('#flowerTouchLayer')) return;
+  const layer = document.createElement('div');
+  layer.id = 'flowerTouchLayer';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.append(layer);
+  const skip = 'a,button,input,textarea,select,label,video,audio,iframe,#birthdayVideoIntro,#fbbStage,.topbar,.toast,#giftBox,.gift-stage';
+  const petalColors = ['#f4b9cc', '#f9d3de', '#efa9c0', '#fde8ee'];
+  const bloomColors = ['#f6b7ca', '#ef9ab6'];
+  function spawnBloom(x, y, power) {
+    if (document.hidden || reduceMotion) return;
+    const ring = document.createElement('span'); ring.className = 'ft-ring';
+    ring.style.left = x + 'px'; ring.style.top = y + 'px';
+    layer.append(ring); window.setTimeout(() => ring.remove(), 950);
+    const n = power ? 9 : 6;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('span'); p.className = 'ft-petal';
+      const ang = Math.random() * Math.PI * 2, dist = (power ? 72 : 46) + Math.random() * 38;
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (Math.sin(ang) * dist - 26).toFixed(0) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 300 - 150).toFixed(0) + 'deg');
+      p.style.setProperty('--sz', (5 + Math.random() * 6).toFixed(1) + 'px');
+      p.style.background = petalColors[i % petalColors.length];
+      layer.append(p); window.setTimeout(() => p.remove(), 1250);
+    }
+    if (Math.random() < (power ? .5 : .14)) {
+      const bloom = document.createElement('span'); bloom.className = 'ft-bloom';
+      bloom.style.left = x + 'px'; bloom.style.top = y + 'px';
+      let svg = '<svg viewBox="0 0 40 40" aria-hidden="true">';
+      for (let a = 0, i = 0; a < 360; a += 72, i++) {
+        svg += '<path d="M20 20 C14 12 14 5 20 3 C26 5 26 12 20 20Z" fill="' + bloomColors[i % 2] + '" transform="rotate(' + a + ' 20 20)"/>';
+      }
+      svg += '<circle cx="20" cy="20" r="3.4" fill="#eacb79"/></svg>';
+      bloom.innerHTML = svg;
+      layer.append(bloom); window.setTimeout(() => bloom.remove(), 1650);
+    }
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest(skip)) return;
+    spawnBloom(e.clientX, e.clientY, false);
+  }, { passive: true });
+  document.addEventListener('click', e => {
+    const flower = e.target.closest('.letter-flower');
+    if (!flower) return;
+    const r = flower.getBoundingClientRect();
+    spawnBloom(r.left + r.width / 2, r.top + r.height / 2, true);
+  }, { passive: true });
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
+    let last = 0;
+    document.addEventListener('pointermove', e => {
+      const now = performance.now();
+      if (now - last < 130) return;
+      last = now;
+      if (e.target.closest(skip)) return;
+      const s = document.createElement('span'); s.className = 'ft-spark';
+      s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
+      layer.append(s); window.setTimeout(() => s.remove(), 950);
+    }, { passive: true });
+  }
+}
+
+/* ============================================================
+   CINEMATIC SCROLL TEXT — every section gets its own entrance
+   choreography (GSAP when available, CSS fallback otherwise)
+   ============================================================ */
+function splitCinema(el, mode) {
+  if (!el || el.dataset.cinSplit === '1') return [];
+  el.dataset.cinSplit = '1';
+  const atoms = [];
+  const build = (source, isEm) => {
+    const frag = document.createDocumentFragment();
+    Array.from(source.childNodes).forEach(node => {
+      if (node.nodeType === 3) {
+        if (mode === 'chars') {
+          node.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const word = document.createElement('span');
+            word.className = 'cin-word';
+            frag.appendChild(word);
+            part.split('').forEach(ch => {
+              const span = document.createElement('span');
+              span.className = 'cin-w cin-c' + (isEm ? ' cin-em' : '');
+              span.textContent = ch;
+              atoms.push(span); word.appendChild(span);
+            });
+          });
+        } else {
+          node.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const span = document.createElement('span');
+            span.className = 'cin-w' + (isEm ? ' cin-em' : '');
+            span.textContent = part;
+            atoms.push(span); frag.appendChild(span);
+          });
+        }
+      } else if (node.nodeType === 1) {
+        if (node.tagName === 'BR') { frag.appendChild(document.createElement('br')); return; }
+        const clone = node.cloneNode(false);
+        frag.appendChild(clone);
+        clone.appendChild(build(node, isEm || node.tagName === 'EM'));
+      }
+    });
+    return frag;
+  };
+  const frag = build(el, mode === 'chars' ? false : false);
+  el.replaceChildren(frag);
+  atoms.forEach((w, i) => w.style.setProperty('--cin-i', String(i)));
+  return atoms;
+}
+
+function initScrollCinemas() {
+  if (reduceMotion) return;
+  const cinemaTweens = [];
+
+  /* Hero title — letters rise once the video intro clears */
+  const heroTitle = $('.hero-title');
+  if (heroTitle) {
+    const words = splitCinema(heroTitle, 'words');
+    if (words.length) whenIntroGone(() => {
+      if (hasGSAP) {
+        try {
+          gsap.from(words, { y: 34, opacity: 0, filter: 'blur(6px)', duration: .9, stagger: .09, delay: .3, ease: 'power3.out', clearProps: 'filter' });
+        } catch (e) { console.warn('Hero title cinema skipped', e); }
+      } else heroTitle.classList.add('cin-load');
     });
   }
-  if(bees&&!bees.children.length){
-    for(let i=0;i<7;i++){const bee=document.createElement('span');bee.className='world-bee';bee.textContent='🐝';bee.style.left=(8+i*14)+'%';bee.style.top=(18+(i%4)*19)+'%';bee.style.animation='beeFlight '+(12+i*2.3)+'s ease-in-out infinite alternate';bee.style.animationDelay=(-i*2.6)+'s';bees.append(bee);}
+
+  const plans = [
+    { el: $('.intro .section-title'), kind: 'ink', trigger: '.intro' },
+    { el: $('.timeline-section .section-title'), kind: 'rise', trigger: '.timeline-section' },
+    { el: $('.portrait-section .section-title'), kind: 'clip', trigger: '.portrait-section' },
+    { el: $('.letters-section .section-title'), kind: 'soft', trigger: '.letters-section' },
+    { el: $('.college-section .section-title'), kind: 'glow', trigger: '.college-section' },
+    { el: $('.final-copy h2'), kind: 'chars', trigger: '.final-section' },
+    { el: $('.photo-bridge'), kind: 'rise', trigger: '.portrait-section' }
+  ];
+
+  const useGSAP = hasGSAP && hasScrollTrigger;
+  const fallbackTargets = [];
+
+  plans.forEach(plan => {
+    if (!plan.el) return;
+    const words = splitCinema(plan.el, plan.kind === 'chars' ? 'chars' : 'words');
+    if (!words.length) return;
+    if (!useGSAP) { fallbackTargets.push(plan.el); return; }
+    try {
+      if (plan.kind === 'ink') {
+        const plain = words.filter(w => !w.classList.contains('cin-em'));
+        const st = { trigger: plan.trigger, start: 'top 82%', end: 'top 30%', scrub: .5 };
+        if (plain.length) cinemaTweens.push(gsap.fromTo(plain, { color: '#6f646b' }, { color: '#f7f0f1', stagger: .06, ease: 'none', scrollTrigger: st }));
+        cinemaTweens.push(gsap.fromTo(words, { filter: 'blur(5px)', opacity: .35 }, { filter: 'blur(0px)', opacity: 1, stagger: .05, ease: 'none', scrollTrigger: { trigger: plan.trigger, start: 'top 82%', end: 'top 30%', scrub: .5 } }));
+      } else if (plan.kind === 'clip') {
+        cinemaTweens.push(gsap.fromTo(plan.el, { clipPath: 'inset(-12% 102% -12% -2%)' }, { clipPath: 'inset(-12% -2% -12% -2%)', ease: 'none', scrollTrigger: { trigger: plan.trigger, start: 'top 78%', end: 'top 34%', scrub: .5 } }));
+      } else if (plan.kind === 'glow') {
+        const ems = words.filter(w => w.classList.contains('cin-em'));
+        const tl = gsap.timeline({ scrollTrigger: { trigger: plan.trigger, start: 'top 80%', once: true } });
+        tl.from(words, { y: 22, opacity: 0, filter: 'blur(4px)', stagger: .07, duration: .7, ease: 'power2.out' });
+        if (ems.length) {
+          tl.to(ems, { color: '#f3d9a0', textShadow: '0 0 16px rgba(232,202,131,.6)', duration: .8, ease: 'sine.inOut' }, '-=.2');
+          tl.to(ems, { color: '#f1afc5', textShadow: '0 0 0px rgba(232,202,131,0)', duration: 1.2, ease: 'sine.inOut' });
+        }
+        cinemaTweens.push(tl);
+      } else if (plan.kind === 'chars') {
+        cinemaTweens.push(gsap.from(words, { y: 26, opacity: 0, filter: 'blur(5px)', stagger: .02, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: plan.trigger, start: 'top 78%', once: true } }));
+      } else if (plan.kind === 'soft') {
+        cinemaTweens.push(gsap.from(words, { y: 22, opacity: 0, scale: .96, stagger: .075, duration: .75, ease: 'power2.out', scrollTrigger: { trigger: plan.trigger, start: 'top 82%', once: true } }));
+      } else { /* rise */
+        cinemaTweens.push(gsap.from(words, { y: 30, opacity: 0, filter: 'blur(4px)', stagger: .06, duration: .8, ease: 'power3.out', clearProps: 'filter', scrollTrigger: { trigger: plan.trigger, start: 'top 82%', once: true } }));
+      }
+    } catch (e) { console.warn('Scroll cinema skipped for ' + plan.kind, e); }
+  });
+
+  if (!useGSAP && fallbackTargets.length) {
+    fallbackTargets.forEach(el => el.classList.add('cin-scroll'));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('cin-play'); io.unobserve(entry.target); }
+      }), { threshold: .3 });
+      fallbackTargets.forEach(el => io.observe(el));
+    } else fallbackTargets.forEach(el => el.classList.add('cin-play'));
   }
-  const pollen=$('#ambientPetals');
-  if(pollen&&!pollen.children.length){for(let i=0;i<90;i++){const mote=document.createElement('i');mote.className='garden-pollen';mote.style.left=(Math.random()*100)+'%';mote.style.top=(Math.random()*100)+'%';mote.style.setProperty('--duration',(9+Math.random()*12)+'s');mote.style.animationDelay=(-Math.random()*18)+'s';pollen.append(mote);}}
+
+  /* Safety net: anything already on screen must never stay hidden */
+  const safety = () => {
+    cinemaTweens.forEach(t => {
+      try {
+        const trg = t.scrollTrigger;
+        if (!trg || !trg.trigger) return;
+        const r = trg.trigger.getBoundingClientRect();
+        if (r.top < window.innerHeight * .95) t.progress(1);
+      } catch (e) { /* ignore */ }
+    });
+  };
+  window.setTimeout(safety, 4200);
+  window.setTimeout(safety, 9000);
 }
+
+/* ============================================================
+   MICRO-INTERACTIONS — petal ripple on pill buttons (CSS does
+   the rest: nav underline, card lift, gentle image glow)
+   ============================================================ */
+function initMicroInteractions() {
+  $$('.pill-button').forEach(btn => {
+    if (btn.dataset.rippleBound === '1') return;
+    btn.dataset.rippleBound = '1';
+    btn.addEventListener('click', () => {
+      if (reduceMotion) return;
+      const r = btn.getBoundingClientRect();
+      for (let i = 0; i < 4; i++) {
+        const p = document.createElement('span'); p.className = 'pill-petal';
+        p.style.left = (14 + Math.random() * Math.max(30, r.width - 30)).toFixed(0) + 'px';
+        p.style.top = (r.height - 8).toFixed(0) + 'px';
+        p.style.setProperty('--dx', ((Math.random() - .5) * 72).toFixed(0) + 'px');
+        p.style.setProperty('--dy', (-34 - Math.random() * 44).toFixed(0) + 'px');
+        btn.append(p);
+        window.setTimeout(() => p.remove(), 1150);
+      }
+    });
+  });
+}
+
 function initNavigation() {
   $$('.desktop-nav a,.wordmark[href^="#"],a.pill-button[href^="#"],#backToTop').forEach(link=>{
     if(link.dataset.navBound==='1')return;
@@ -477,6 +727,7 @@ function initBirthdayVideoIntro() {
   const sound=$('#birthdayIntroSound'),skip=$('#birthdayIntroSkip');
   const finishIntro=()=>{
     if(finished)return;finished=true;
+    markIntroDone();
     try{video.pause();}catch(_){}
     const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
     overlay.classList.add('is-leaving');
@@ -513,8 +764,9 @@ function init() {
   if(document.documentElement.dataset.birthdayInitialized==='1')return;
   document.documentElement.dataset.birthdayInitialized='1';
   initBirthdayVideoIntro();
+  window.setTimeout(markIntroDone, 26000);
   loadSavedPersonalization();
-  const steps=[initTimeline,initBirthdaySettings,initPhotoEffects,initUploads,initMusic,initMotionToggle,initGift,initNavigation,initButterflySystem,initBackgroundAnimation,initGardenSystem,initHeroBouquet,setupScrollScenes];
+  const steps=[initTimeline,initBirthdaySettings,initPhotoEffects,initUploads,initMusic,initMotionToggle,initGift,initNavigation,initButterflySystem,initBackgroundAnimation,initAmbientPetals,initFlowerTouch,initScrollCinemas,initMicroInteractions,setupScrollScenes];
   steps.forEach(step=>{try{step();}catch(error){console.error('Birthday feature initialization failed: '+step.name,error);}});
   loadMedia().catch(error=>console.error('Saved media restore failed',error));
   window.setInterval(updateUnlock,30000);
