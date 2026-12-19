@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261219-4">
+  <link rel="stylesheet" href="style.css?v=20261219-5">
   <style id="critical-page-visibility">
     html,body{min-height:100%;margin:0;background:#080b10;color:#f9f3f5}
     #mainContent.site-shell{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
@@ -37,7 +37,12 @@
   <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
   <div class="ambient-petals" id="ambientPetals" aria-hidden="true"></div>
 
-<main id="mainContent" class="site-shell">
+  <section id="birthdayVideoIntro" class="birthday-video-intro" aria-label="Birthday video introduction">
+    <video class="birthday-video-backdrop" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="assets/video/birthday-intro.mp4" type="video/mp4"></video>
+    <video id="birthdayIntroVideo" class="birthday-video-main" autoplay playsinline preload="auto"><source src="assets/video/birthday-intro.mp4" type="video/mp4"></video>
+    <div class="birthday-intro-actions"><button id="birthdayIntroSound" type="button" class="birthday-intro-sound" aria-label="Enable video sound">♫ Enable sound</button><button id="birthdayIntroSkip" type="button" class="birthday-intro-skip">Skip intro ↗</button></div>
+  </section>
+  <main id="mainContent" class="site-shell">
     <header class="topbar">
       <a class="wordmark" href="#top" aria-label="Back to top"><span class="wordmark-icon">✳</span><span>Shreejite<span class="wordmark-dot">.</span></span></a>
       <nav class="desktop-nav" aria-label="Main navigation">
