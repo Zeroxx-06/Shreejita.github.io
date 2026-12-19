@@ -121,3 +121,25 @@ body{overflow-x:hidden}
 .reveal-ready{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .reveal-ready.in-view{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal-ready{opacity:1;transform:none;transition:none}}
+
+
+/* Critical visibility safeguard: never leave the birthday content hidden while an
+   animation observer or third-party animation library initializes. */
+html,body{min-height:100%;background:#080b10}
+#mainContent.site-shell{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#mainContent .reveal,
+#mainContent .reveal-ready,
+#mainContent .section-pad,
+#mainContent .timeline-item,
+#mainContent .portrait-card,
+#mainContent .letter-card,
+#mainContent .final-copy,
+#mainContent .final-photo-wrap{opacity:1!important;visibility:visible!important;transform:none!important}
+#mainContent .hero-art{min-height:320px}
+#mainContent .hero-lily-bouquet{position:absolute;inset:3% 0 0;display:block;pointer-events:none;z-index:3}
+#mainContent .hero-lily-bouquet svg{position:absolute;width:52%;max-width:280px;height:auto;overflow:visible;filter:drop-shadow(0 15px 22px #0006);transform-origin:50% 90%;animation:heroFlowerSway 7s ease-in-out infinite alternate}
+#mainContent .hero-lily-bouquet svg:nth-child(1){left:7%;top:18%;width:48%;animation-delay:-2s}
+#mainContent .hero-lily-bouquet svg:nth-child(2){left:28%;top:1%;width:56%;animation-delay:-4s}
+#mainContent .hero-lily-bouquet svg:nth-child(3){right:3%;top:20%;width:47%;animation-delay:-1s}
+#mainContent .hero-lily-bouquet svg:nth-child(4){left:17%;top:38%;width:44%;animation-delay:-3s}
+#mainContent .hero-lily-bouquet svg:nth-child(5){right:14%;top:39%;width:42%;animation-delay:-5s}
