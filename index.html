@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261219-5">
+  <link rel="stylesheet" href="bouquet.css?v=20261219-1">
   <style id="critical-page-visibility">
     html,body{min-height:100%;margin:0;background:#080b10;color:#f9f3f5}
     #mainContent.site-shell{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
@@ -28,6 +29,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js" defer></script>
   <script defer src="script.js?v=20261219-6"></script>
+  <script defer src="bouquet.js?v=20261219-1"></script>
 </head>
 <body>
   <div class="cinematic-world" id="cinematicWorld" aria-hidden="true"><canvas id="worldCanvas"></canvas><div class="world-fog fog-a"></div><div class="world-fog fog-b"></div><div class="world-rays"></div><div class="world-lilies" id="worldLilies"></div><div class="world-bees" id="worldBees"></div></div>
@@ -46,7 +48,7 @@
     <header class="topbar">
       <a class="wordmark" href="#top" aria-label="Back to top"><span class="wordmark-icon">✳</span><span>Shreejite<span class="wordmark-dot">.</span></span></a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#story">The story</a><a href="#portraits">Then & now</a><a href="#letters">A few words</a><a href="#gift">The surprise</a>
+        <a href="#story">The story</a><a href="#portraits">Then & now</a><a href="#letters">A few words</a><a href="#bouquet">The bouquet</a><a href="#gift">The surprise</a>
       </nav>
       <div class="top-actions">
         <button class="icon-button" id="musicToggle" aria-label="Play background music" title="Music">♪</button><button class="icon-button" id="motionToggle" aria-label="Pause garden animations" title="Pause garden animations">Ⅱ</button>
@@ -105,6 +107,27 @@
         <article class="letter-card reveal"><span class="letter-index">LETTER 01</span><div><h3>To the little girl</h3><p>Sometimes, I wish I could travel back in time and tell that little girl how wonderful her future would be. How many beautiful moments she would experience, how much she would grow, and how many reasons she would have to smile.</p><span class="letter-sign">For every version of you.</span></div><span class="letter-flower">✳</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 02</span><div><h3>Look how far you've come</h3><p>Somewhere between those little steps and the person you are today, life gave you memories, lessons, laughter, and beautiful moments. Every version of you deserves to be celebrated.</p><span class="letter-sign">Especially the you of today.</span></div><span class="letter-flower">✳</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 03</span><div><h3>A wish for your future</h3><p>May your 18th year bring you opportunities you never imagined, happiness that stays, people who appreciate your heart, and dreams that become reality.</p><span class="letter-sign">The best is still ahead.</span></div><span class="letter-flower">✳</span></article>
+      </div>
+    </section>
+
+    <section class="fbb-scene section-pad" id="bouquet" aria-label="An animated birthday flower bouquet">
+      <div class="fbb-head reveal">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A BOUQUET THAT NEVER WILTS</p>
+        <h2 class="section-title">Eighteen years<br>in full <em>bloom.</em></h2>
+        <p class="fbb-sub">Every flower here was grown from pure code — petals, paper and light — and arranged for you alone. Watch them open, one by one.</p>
+      </div>
+      <div class="fbb-zoom">
+        <div class="fbb-stage-inner">
+          <div class="fbb-stage" id="fbbStage" role="img" aria-label="A hand-tied bouquet of pink lilies and roses wrapped in pink paper with a white ribbon bow, surrounded by blue butterflies">
+            <canvas class="fbb-canvas fbb-canvas-back" id="fbbCanvasBack" aria-hidden="true"></canvas>
+            <div class="fbb-svg-host fbb-parallax" id="fbbSvgHost" aria-hidden="true"></div>
+            <canvas class="fbb-canvas fbb-canvas-front" id="fbbCanvasFront" aria-hidden="true"></canvas>
+            <div class="fbb-light" id="fbbLight" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fbb-foot">
+        <button class="fbb-hint" id="fbbBloomButton" type="button"><span>✦</span> touch the bouquet for a little magic</button>
       </div>
     </section>
 
