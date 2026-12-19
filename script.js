@@ -469,9 +469,44 @@ function initNavigation() {
     });
   });
 }
+
+function initBirthdayVideoIntro() {
+  const overlay=$('#birthdayVideoIntro'),video=$('#birthdayIntroVideo');
+  if(!overlay||!video)return;
+  let finished=false,started=false,failTimer=0;
+  const sound=$('#birthdayIntroSound'),skip=$('#birthdayIntroSkip');
+  const finishIntro=()=>{
+    if(finished)return;finished=true;clearTimeout(failTimer);
+    try{video.pause();}catch(_){}
+    const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
+    overlay.classList.add('is-leaving');
+    const remove=()=>{if(overlay.isConnected)overlay.remove();};
+    overlay.addEventListener('transitionend',remove,{once:true});setTimeout(remove,1500);
+  };
+  if(skip)skip.addEventListener('click',finishIntro,{once:true});
+  video.addEventListener('ended',finishIntro,{once:true});
+  video.addEventListener('error',finishIntro,{once:true});
+  video.addEventListener('playing',()=>{started=true;clearTimeout(failTimer);},{once:true});
+  if(sound)sound.addEventListener('click',async()=>{
+    try{video.muted=false;video.volume=1;await video.play();sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}
+    catch(_){video.muted=true;sound.textContent='♫ Enable sound';}
+  });
+  video.addEventListener('canplay',()=>clearTimeout(failTimer));
+  video.addEventListener('stalled',()=>{failTimer=setTimeout(()=>{if(!started)finishIntro();},18000);},{once:true});
+  const attempt=async()=>{
+    try{video.muted=false;video.volume=1;await video.play();if(sound){sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}}
+    catch(_){video.muted=true;try{await video.play();if(sound)sound.textContent='♫ Enable sound';}catch(__){finishIntro();}}
+  };
+  if(sound)sound.hidden=false;
+  attempt();
+  document.addEventListener('visibilitychange',()=>{if(!finished&&!document.hidden&&!video.ended&&video.paused&&video.readyState>=2)video.play().catch(()=>{});});
+  failTimer=setTimeout(()=>{if(!started&&video.readyState<2)finishIntro();},22000);
+}
+
 function init() {
   if(document.documentElement.dataset.birthdayInitialized==='1')return;
   document.documentElement.dataset.birthdayInitialized='1';
+  initBirthdayVideoIntro();
   loadSavedPersonalization();
   const steps=[initTimeline,initBirthdaySettings,initPhotoEffects,initUploads,initMusic,initMotionToggle,initGift,initNavigation,initButterflySystem,initBackgroundAnimation,initGardenSystem,initHeroBouquet,setupScrollScenes];
   steps.forEach(step=>{try{step();}catch(error){console.error('Birthday feature initialization failed: '+step.name,error);}});
