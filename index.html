@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#08070b">
   <meta name="description" content="A cinematic celebration of eighteen beautiful years.">
-  <title>A Journey of 18 Years — A Birthday Film</title>
+  <title>The Lily Garden — 18 Years of Shreejita</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
         <a href="#story">The story</a><a href="#portraits">Then & now</a><a href="#letters">A few words</a><a href="#gift">The surprise</a>
       </nav>
       <div class="top-actions">
-        <button class="icon-button" id="musicToggle" aria-label="Play background music" title="Music">♪</button>
+        <button class="icon-button" id="musicToggle" aria-label="Play background music" title="Music">♪</button><button class="icon-button" id="motionToggle" aria-label="Pause garden animations" title="Pause garden animations">Ⅱ</button>
         <button class="icon-button" id="settingsToggle" aria-label="Personalize this website" title="Personalize">✳</button>
       </div>
     </header>
@@ -51,16 +51,16 @@
     <section class="hero" id="top">
       <div class="hero-copy">
         <p class="eyebrow reveal"><span class="eyebrow-line"></span> A CELEBRATION OF YOU · CHAPTER 18</p>
-        <h2 class="hero-title reveal">Eighteen years<br>of becoming <em>you.</em></h2>
-        <p class="hero-description reveal">A little film made of memories, wishes, and all the beautiful things still waiting to happen.</p>
+        <h2 class="hero-title reveal">A beautiful journey<br>begins <em>here.</em></h2>
+        <p class="hero-description reveal">HAPPY 18TH BIRTHDAY, SHREEJITA — eighteen chapters, a garden of memories, and a thousand beautiful things still to come.</p>
         <a class="pill-button reveal" href="#story">Begin the journey <span>↓</span></a>
       </div>
-      <div class="hero-art" aria-label="Animated bouquet of flowers">
+      <div class="hero-art" aria-label="A garden bouquet of blooming lilies">
         <div class="hero-art-orbit orbit-one"></div><div class="hero-art-orbit orbit-two"></div>
         <canvas id="bouquetCanvas"></canvas>
         <div class="hero-art-caption"><span>CHAPTER 018</span><span>THE BEAUTIFUL YOU</span></div>
       </div>
-      <div class="hero-bottom"><span>SCROLL TO DISCOVER</span><span class="scroll-line"></span><span>18 YEARS · ONE BEAUTIFUL STORY</span></div>
+      <div class="hero-bottom"><span>THE LILY GARDEN</span><span class="scroll-line"></span><span>18 YEARS · ONE BEAUTIFUL STORY</span></div>
     </section>
 
     <section class="intro section-pad reveal" id="story">
@@ -98,7 +98,7 @@
 
     <section class="letters-section section-pad" id="letters">
       <div class="letters-heading reveal"><p class="eyebrow"><span class="eyebrow-line"></span> A FEW THINGS WORTH SAYING</p><h2 class="section-title">If these years<br>could <em>speak...</em></h2></div>
-      <div class="letter-list">
+      <div class="letter-list"><article class="letter-card uploaded-letter reveal" id="uploadedLetter" hidden><span class="letter-index">LETTER FROM THE HEART</span><div><h3>Your letter, in your own words</h3><div class="letter-photo-frame"><img id="letterPhoto" alt="Photograph of a personal letter"></div><p class="letter-photo-note">A little piece of your heart, kept just as it was written.</p></div><span class="letter-flower" aria-hidden="true">✿</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 01</span><div><h3>To the little girl</h3><p>Sometimes, I wish I could travel back in time and tell that little girl how wonderful her future would be. How many beautiful moments she would experience, how much she would grow, and how many reasons she would have to smile.</p><span class="letter-sign">For every version of you.</span></div><span class="letter-flower">✳</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 02</span><div><h3>Look how far you've come</h3><p>Somewhere between those little steps and the person you are today, life gave you memories, lessons, laughter, and beautiful moments. Every version of you deserves to be celebrated.</p><span class="letter-sign">Especially the you of today.</span></div><span class="letter-flower">✳</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 03</span><div><h3>A wish for your future</h3><p>May your 18th year bring you opportunities you never imagined, happiness that stays, people who appreciate your heart, and dreams that become reality.</p><span class="letter-sign">The best is still ahead.</span></div><span class="letter-flower">✳</span></article>
@@ -131,7 +131,7 @@
     <label class="upload-setting">Childhood photo<input type="file" accept="image/*" data-upload="child"></label>
     <label class="upload-setting">Current photo<input type="file" accept="image/*" data-upload="now"></label>
     <label class="upload-setting">Background music<input type="file" accept="audio/*" data-upload="music"></label>
-    <label class="upload-setting">Secret voice message<input type="file" accept="audio/*,video/*" data-upload="secret"></label>
+    <label class="upload-setting">Secret voice message<input type="file" accept="audio/*,video/*" data-upload="secret"></label><label class="upload-setting">Letter photograph<input type="file" accept="image/*" data-upload="letter"></label>
     <button class="pill-button settings-save" id="saveSettings">Save my details <span>✓</span></button>
     <button class="clear-local" id="clearUploads">Clear locally saved media</button>
   </aside>
