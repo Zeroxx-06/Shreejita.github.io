@@ -486,6 +486,7 @@ function initBirthdayVideoIntro() {
   if(skip)skip.addEventListener('click',finishIntro,{once:true});
   video.addEventListener('ended',finishIntro,{once:true});
   video.addEventListener('error',finishIntro,{once:true});
+  video.querySelectorAll('source').forEach(source=>source.addEventListener('error',finishIntro,{once:true}));
   video.addEventListener('playing',()=>{started=true;clearTimeout(failTimer);},{once:true});
   if(sound)sound.addEventListener('click',async()=>{
     try{video.muted=false;video.volume=1;await video.play();sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}
@@ -500,7 +501,7 @@ function initBirthdayVideoIntro() {
   if(sound)sound.hidden=false;
   attempt();
   document.addEventListener('visibilitychange',()=>{if(!finished&&!document.hidden&&!video.ended&&video.paused&&video.readyState>=2)video.play().catch(()=>{});});
-  failTimer=setTimeout(()=>{if(!started&&video.readyState<2)finishIntro();},22000);
+  failTimer=setTimeout(()=>{if(!started)finishIntro();},8000);
 }
 
 function init() {
