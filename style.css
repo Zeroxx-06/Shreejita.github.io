@@ -127,8 +127,8 @@ body{overflow-x:hidden}
    animation observer or third-party animation library initializes. */
 html,body{min-height:100%;background:#080b10}
 #mainContent.site-shell{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-#mainContent .reveal,
-#mainContent .reveal-ready,
+#mainContent .reveal:not(.timeline-item),
+#mainContent .reveal-ready:not(.timeline-item),
 #mainContent .section-pad,
 #mainContent .portrait-card,
 #mainContent .letter-card,
