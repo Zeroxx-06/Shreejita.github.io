@@ -443,7 +443,6 @@ function init() {
   loadMedia().catch(error=>console.error('Saved media restore failed',error));
   window.setInterval(updateUnlock,30000);
   const main=$('#mainContent');if(main){main.style.display='block';main.removeAttribute('inert');main.setAttribute('aria-hidden','false');}
-  setupScrollScenes();
   window.setTimeout(()=>{if(window.ScrollTrigger)try{ScrollTrigger.refresh();}catch(error){console.warn('ScrollTrigger refresh skipped',error);}try{buildTimelineRoute();}catch(error){console.warn('Timeline route fallback',error);}},250);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
