@@ -3,13 +3,14 @@
    A fully procedural flower bouquet (SVG geometry + Canvas FX).
    Nothing here uses images, videos or external assets.
 
-   Integration: self-initialises on the .fbb-scene section,
-   never touches the rest of the birthday website.
+   Integration: self-initialises inside the hero .hero-art stage,
+   exactly where the old hero flowers used to be, and never
+   touches the rest of the birthday website.
    ============================================================ */
 (() => {
   'use strict';
 
-  const scene = document.querySelector('.fbb-scene');
+  const scene = document.querySelector('.hero');
   if (!scene || scene.dataset.fbbInit) return;
   scene.dataset.fbbInit = '1';
 
@@ -977,6 +978,32 @@
   });
 
   /* ============================================================
+     8b. WAIT FOR THE VIDEO INTRO — the reveal must not play while
+     the birthday video overlay is still covering the screen
+     ============================================================ */
+  function whenIntroDone(cb) {
+    const intro = document.getElementById('birthdayVideoIntro');
+    if (!intro || !intro.isConnected || intro.classList.contains('is-leaving')) { cb(); return; }
+    let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      try { moClass.disconnect(); } catch (e) {}
+      try { moBody.disconnect(); } catch (e) {}
+      cb();
+    };
+    const moClass = new MutationObserver(() => {
+      if (!intro.isConnected || intro.classList.contains('is-leaving')) fire();
+    });
+    const moBody = new MutationObserver(() => {
+      if (!intro.isConnected) fire();
+    });
+    moClass.observe(intro, { attributes: true, attributeFilter: ['class'] });
+    moBody.observe(document.body, { childList: true });
+    window.setTimeout(fire, 25000);
+  }
+
+  /* ============================================================
      9. VISIBILITY MANAGEMENT (IntersectionObserver)
      ============================================================ */
   if ('IntersectionObserver' in window) {
@@ -985,14 +1012,14 @@
     }, { rootMargin: '140px 0px' }).observe(stage);
     new IntersectionObserver(entries => {
       entries.forEach(en => {
-        if (en.isIntersecting) { playReveal(); startLoop(); }
+        if (en.isIntersecting) { startLoop(); whenIntroDone(playReveal); }
       });
     }, { threshold: .22 }).observe(stage);
   } else {
-    window.setTimeout(() => { playReveal(); startLoop(); }, 900);
+    window.setTimeout(() => { startLoop(); whenIntroDone(playReveal); }, 900);
   }
   /* safety net: if the observer never fires (edge cases), reveal late */
-  window.setTimeout(() => { if (!playStarted) { playReveal(); startLoop(); } }, 6000);
+  window.setTimeout(() => { if (!playStarted) { startLoop(); whenIntroDone(playReveal); } }, 6000);
 
   /* ============================================================
      10. BOOT
