@@ -47,7 +47,7 @@ function applyName() {
   $$('[data-her-name]').forEach(el => { el.textContent = name; });
   const hero = $('.hero-description');
   if (hero) hero.textContent = 'HAPPY 18TH BIRTHDAY, ' + name.toUpperCase() + ' — eighteen chapters, a garden of memories, and a thousand beautiful things still to come.';
-  document.title = 'The Lily Garden — ' + name;
+  document.title = 'Shreejite — ' + name + ' · 18th Birthday';
 }
 function loadFields() {
   const pairs = [['#nameInput','name'],['#dateInput','birthday'],['#messageInput','message'],['#unlockInput','unlock']];
@@ -272,15 +272,27 @@ function setupScrollScenes() {
     revealItems.forEach(el=>{el.classList.add('reveal-ready');scrollObserver.observe(el);});
   } else revealItems.forEach(el=>el.classList.add('in-view'));
 }
+function animateChapterMessages() {
+  const chapters=$$('.timeline-item');
+  if(!chapters.length)return;
+  const reveal=el=>{if(el.dataset.chapterShown==='1')return;el.dataset.chapterShown='1';el.classList.add('chapter-enter');};
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){reveal(entry.target);observer.unobserve(entry.target);}
+    }),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
+    chapters.forEach(el=>observer.observe(el));
+  } else chapters.forEach(reveal);
+}
 function initTimeline() {
   const container=$('#timeline');if(!container)return;
   if(!container.children.length)timelineData.forEach(([title,copy],index)=>{
-    const item=document.createElement('article');item.className='timeline-item reveal';item.dataset.age=String(index+1);
+    const item=document.createElement('article');item.className='timeline-item reveal';item.dataset.age=String(index+1);item.style.setProperty('--chapter-delay',((index%4)*.16)+'s');
     const age=document.createElement('div');age.className='timeline-age';age.textContent=String(index+1).padStart(2,'0');
     const heading=document.createElement('h3');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=copy;
     item.append(age,heading,paragraph);container.append(item);
   });
   buildTimelineRoute();
+  animateChapterMessages();
 }
 function buildTimelineRoute() {
   const container=$('#timeline');if(!container)return;
@@ -383,6 +395,12 @@ function initButterflySystem() {
     ctx.beginPath();ctx.ellipse(0,4,2.8,15,0,0,Math.PI*2);ctx.fillStyle='#061a35';ctx.fill();ctx.strokeStyle='#a8f8ff';ctx.stroke();
     ctx.restore();
   }
+  const wishButton=$('#butterflyWishButton');
+  if(wishButton&&!wishButton.dataset.bound){
+    wishButton.dataset.bound='1';
+    wishButton.addEventListener('click',()=>toast('Happy birthday, '+String(state.name||'Shreejite')+'! 🎂🦋 May your 18th year bloom with happiness, love and beautiful surprises.'));
+    wishButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();wishButton.click();}});
+  }
   function frame(now){
     if(document.hidden){butterflyFrame=requestAnimationFrame(frame);return;}
     const dt=Math.min(40,now-(last||now));last=now;const sec=(now-start)/1000;ctx.clearRect(0,0,width,height);
@@ -391,7 +409,8 @@ function initButterflySystem() {
       const x=width*(.5+Math.sin(sec*.31)*.34);
       const y=height*(.3+Math.sin(sec*.57)*.2);
       drawButterfly(x,y,.38,Math.sin(sec)*.2,sec*11);
-    }
+      if(wishButton){wishButton.style.left=x+'px';wishButton.style.top=y+'px';wishButton.style.display='block';}
+    } else if(wishButton) wishButton.style.display='none';
     butterflyFrame=requestAnimationFrame(frame);
   }
   butterflyFrame=requestAnimationFrame(frame);
@@ -418,12 +437,24 @@ function initHeroBouquet() {
 function initGardenSystem() {
   const lilies=$('#worldLilies'),bees=$('#worldBees');
   if(lilies&&!lilies.children.length){
-    const positions=[['5%','12%'],['78%','8%'],['-2%','68%'],['82%','62%'],['42%','-18%']];
-    positions.forEach(([left,top],i)=>{const flower=document.createElement('div');flower.className='world-lily';flower.style.left=left;flower.style.top=top;flower.style.animationDelay=(-i*1.7)+'s';flower.innerHTML='<svg viewBox="0 0 100 120" aria-hidden="true"><path class="lily-stem" d="M50 120 Q45 80 50 35"/><path class="lily-leaf" d="M48 90 Q5 55 8 82 Q28 105 48 90Z"/><g class="petal-open" fill="#f1bfd0"><path class="lily-petal" d="M50 40 C5 28 8 -8 38 8 C47 15 50 27 50 40Z"/><path class="lily-petal" d="M50 40 C95 28 92 -8 62 8 C53 15 50 27 50 40Z"/><path class="lily-petal" d="M50 40 C24 5 40 -22 50 0 C60 -22 76 5 50 40Z"/></g><circle class="lily-center" cx="50" cy="37" r="5"/><path class="lily-stamen" d="M50 37L42 20M50 37L59 19M50 37L65 29"/></svg>';lilies.append(flower);});
+    const positions=[
+      ['2%','8%'],['18%','24%'],['78%','7%'],['92%','28%'],['-3%','48%'],['82%','55%'],
+      ['12%','76%'],['66%','82%'],['36%','4%'],['48%','36%'],['28%','60%'],['98%','78%'],
+      ['5%','92%'],['72%','96%'],['55%','14%'],['-4%','68%'],['88%','43%'],['39%','91%'],
+      ['22%','-8%'],['61%','62%'],['100%','12%'],['-5%','28%'],['45%','72%'],['14%','42%']
+    ];
+    positions.forEach(([left,top],i)=>{
+      const flower=document.createElement('div');flower.className='world-lily';flower.style.left=left;flower.style.top=top;
+      flower.style.setProperty('--flower-scale',String(.72+(i%5)*.12));flower.style.animationDelay=(-i*1.37)+'s';
+      flower.innerHTML='<svg viewBox="0 0 100 120" aria-hidden="true"><path class="lily-stem" d="M50 120 Q45 80 50 35"/><path class="lily-leaf" d="M48 90 Q5 55 8 82 Q28 105 48 90Z"/><path class="lily-leaf" d="M52 101 Q95 65 92 91 Q72 113 52 101Z"/><g class="petal-open" fill="'+(i%3===0?'#fff0e9':i%3===1?'#f1bfd0':'#e9a8c1')+'"><path class="lily-petal" d="M50 42 C5 28 8 -8 38 8 C47 15 50 27 50 42Z"/><path class="lily-petal" d="M50 42 C95 28 92 -8 62 8 C53 15 50 27 50 42Z"/><path class="lily-petal" d="M50 42 C24 5 40 -22 50 0 C60 -22 76 5 50 42Z"/><path class="lily-petal" d="M50 42 C4 60 12 92 38 72 C46 64 49 52 50 42Z"/><path class="lily-petal" d="M50 42 C96 60 88 92 62 72 C54 64 51 52 50 42Z"/></g><circle class="lily-center" cx="50" cy="40" r="5"/><path class="lily-stamen" d="M50 40L37 20M50 40L63 19M50 40L70 31M50 40L30 31"/></svg>';
+      lilies.append(flower);
+    });
   }
-  if(bees&&!bees.children.length){for(let i=0;i<3;i++){const bee=document.createElement('span');bee.className='world-bee';bee.textContent='🐝';bee.style.left=(18+i*29)+'%';bee.style.top=(25+i*17)+'%';bee.style.animation='beeFlight '+(12+i*3)+'s ease-in-out infinite alternate';bee.style.animationDelay=(-i*3)+'s';bees.append(bee);}}
+  if(bees&&!bees.children.length){
+    for(let i=0;i<7;i++){const bee=document.createElement('span');bee.className='world-bee';bee.textContent='🐝';bee.style.left=(8+i*14)+'%';bee.style.top=(18+(i%4)*19)+'%';bee.style.animation='beeFlight '+(12+i*2.3)+'s ease-in-out infinite alternate';bee.style.animationDelay=(-i*2.6)+'s';bees.append(bee);}
+  }
   const pollen=$('#ambientPetals');
-  if(pollen&&!pollen.children.length){for(let i=0;i<42;i++){const mote=document.createElement('i');mote.className='garden-pollen';mote.style.left=(Math.random()*100)+'%';mote.style.top=(Math.random()*100)+'%';mote.style.setProperty('--duration',(9+Math.random()*12)+'s');mote.style.animationDelay=(-Math.random()*18)+'s';pollen.append(mote);}}
+  if(pollen&&!pollen.children.length){for(let i=0;i<90;i++){const mote=document.createElement('i');mote.className='garden-pollen';mote.style.left=(Math.random()*100)+'%';mote.style.top=(Math.random()*100)+'%';mote.style.setProperty('--duration',(9+Math.random()*12)+'s');mote.style.animationDelay=(-Math.random()*18)+'s';pollen.append(mote);}}
 }
 function initNavigation() {
   $$('.desktop-nav a,.wordmark[href^="#"],a.pill-button[href^="#"],#backToTop').forEach(link=>{
