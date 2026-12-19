@@ -45,7 +45,6 @@
       </nav>
       <div class="top-actions">
         <button class="icon-button" id="musicToggle" aria-label="Play background music" title="Music">♪</button><button class="icon-button" id="motionToggle" aria-label="Pause garden animations" title="Pause garden animations">Ⅱ</button>
-        <button class="icon-button" id="settingsToggle" aria-label="Personalize this website" title="Personalize">✳</button>
       </div>
     </header>
 
@@ -83,13 +82,13 @@
       <div class="portrait-grid">
         <article class="portrait-card portrait-child reveal">
           <div class="portrait-topline"><span>01 — THE LITTLE ONE</span><span>THEN</span></div>
-          <div class="portrait-frame"><canvas id="childCanvas" aria-label="Childhood portrait pixel reveal"></canvas><div class="portrait-empty" id="childEmpty"><span>01</span><b>Your first little chapter</b><small>Add a childhood photo in Personalize</small></div></div>
+          <div class="portrait-frame"><canvas id="childCanvas" aria-label="Childhood portrait pixel reveal"></canvas><div class="portrait-empty" id="childEmpty"><span>01</span><b>Your first little chapter</b><small>A special childhood memory will appear here</small></div></div>
           <div class="portrait-caption"><h3>Once upon a time...</h3><p>She had no idea how beautiful her journey would become.</p></div>
           <div class="portrait-controls"><button class="text-button" data-photo="child" data-mode="pixel">Pixel world</button><button class="text-button active" data-photo="child" data-mode="original">Original photo</button><label class="upload-link">Add photo<input type="file" accept="image/*" data-upload="child" hidden></label></div>
         </article>
         <article class="portrait-card portrait-now reveal">
           <div class="portrait-topline"><span>02 — THE BEAUTIFUL YOU</span><span>NOW</span></div>
-          <div class="portrait-frame"><canvas id="nowCanvas" aria-label="Current portrait pixel reveal"></canvas><div class="portrait-empty" id="nowEmpty"><span>18</span><b>Look at you now</b><small>Add a current photo in Personalize</small></div></div>
+          <div class="portrait-frame"><canvas id="nowCanvas" aria-label="Current portrait pixel reveal"></canvas><div class="portrait-empty" id="nowEmpty"><span>18</span><b>Look at you now</b><small>A special birthday portrait will appear here</small></div></div>
           <div class="portrait-caption"><h3>And look at you now...</h3><p>18 years of growing, learning, smiling, dreaming, and becoming YOU.</p></div>
           <div class="portrait-controls"><button class="text-button" data-photo="now" data-mode="pixel">Pixel world</button><button class="text-button active" data-photo="now" data-mode="original">Original photo</button><label class="upload-link">Add photo<input type="file" accept="image/*" data-upload="now" hidden></label></div>
         </article>
@@ -120,24 +119,7 @@
       <div class="final-copy reveal"><p class="eyebrow">THE NEXT CHAPTER STARTS NOW</p><h2>18 looks<br><em>beautiful</em> on you.</h2><p>Keep smiling. Keep dreaming. Keep being the wonderful person you are.</p><strong>HAPPY 18TH BIRTHDAY! <span>♡</span></strong><small>Some memories are too beautiful to put into words. This little website is just one way to celebrate you.</small><button class="pill-button" id="replayButton">Replay our journey <span>↗</span></button></div>
     </section>
     <footer class="footer"><a class="wordmark" href="#top"><span class="wordmark-icon">✳</span><span>Shreejite<span class="wordmark-dot">.</span></span></a><span>MADE FOR A BEAUTIFUL SOUL · WITH LOVE</span><a href="#top" id="backToTop">BACK TO THE TOP ↑</a></footer>
-  </main>
-
-  <aside class="settings-panel" id="settingsPanel" aria-label="Personalize this birthday website" aria-hidden="true">
-    <div class="settings-head"><div><p class="eyebrow">MAKE IT PERSONAL</p><h2>Your little details</h2></div><button class="icon-button" id="settingsClose" aria-label="Close settings">×</button></div>
-    <label>Her name<input id="nameInput" type="text" maxlength="40" placeholder="Her name"></label>
-    <label>Birthday date<input id="dateInput" type="date"></label>
-    <label>Secret gift message<textarea id="messageInput" rows="4" maxlength="500"></textarea></label>
-    <label>Optional gift unlock time<input id="unlockInput" type="datetime-local"></label>
-    <p class="settings-hint">Leave the unlock time empty to keep the gift button manual. Your photos and audio stay in this browser; they are not uploaded to a server.</p>
-    <label class="upload-setting">Childhood photo<input type="file" accept="image/*" data-upload="child"></label>
-    <label class="upload-setting">Current photo<input type="file" accept="image/*" data-upload="now"></label>
-    <label class="upload-setting">Background music<input type="file" accept="audio/*" data-upload="music"></label>
-    <label class="upload-setting">Secret voice message<input type="file" accept="audio/*,video/*" data-upload="secret"></label><label class="upload-setting">Letter photograph<input type="file" accept="image/*" data-upload="letter"></label>
-    <button class="pill-button settings-save" id="saveSettings">Save my details <span>✓</span></button>
-    <button class="clear-local" id="clearUploads">Clear locally saved media</button>
-  </aside>
-  <div class="panel-scrim" id="panelScrim"></div>
-  <audio id="backgroundAudio" loop></audio>
+  </main><audio id="backgroundAudio" loop></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
