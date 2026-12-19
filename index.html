@@ -11,9 +11,21 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js" defer></script>
   <script defer src="script.js"></script>
 </head>
 <body>
+  <section class="cinematic-intro" id="cinematicIntro" aria-label="A magical lily garden introduction">
+    <canvas id="introParticles" aria-hidden="true"></canvas>
+    <div class="intro-scene-glow"></div>
+    <div class="intro-garden-art" id="introGardenArt" aria-hidden="true"></div>
+    <div class="intro-copy" aria-live="polite"><p class="intro-overline">A LITTLE WORLD, MADE FOR YOU</p><h1 id="introLineOne">There is something<br><em>beautiful about you...</em></h1><h2 id="introLineTwo">HAPPY 18TH BIRTHDAY,<br><span>SHREEJITA</span></h2></div>
+    <button class="intro-skip" id="skipCinematicIntro">Skip introduction <span>↗</span></button>
+    <div class="intro-progress"><i></i></div>
+  </section>
+  <div class="cinematic-world" id="cinematicWorld" aria-hidden="true"><canvas id="worldCanvas"></canvas><div class="world-fog fog-a"></div><div class="world-fog fog-b"></div><div class="world-rays"></div><div class="world-lilies" id="worldLilies"></div><div class="world-bees" id="worldBees"></div></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
   <div class="ambient-petals" id="ambientPetals" aria-hidden="true"></div>
@@ -98,7 +110,7 @@
 
     <section class="letters-section section-pad" id="letters">
       <div class="letters-heading reveal"><p class="eyebrow"><span class="eyebrow-line"></span> A FEW THINGS WORTH SAYING</p><h2 class="section-title">If these years<br>could <em>speak...</em></h2></div>
-      <div class="letter-list"><article class="letter-card uploaded-letter reveal" id="uploadedLetter" hidden><span class="letter-index">LETTER FROM THE HEART</span><div><h3>Your letter, in your own words</h3><div class="letter-photo-frame"><img id="letterPhoto" alt="Photograph of a personal letter"></div><p class="letter-photo-note">A little piece of your heart, kept just as it was written.</p></div><span class="letter-flower" aria-hidden="true">✿</span></article>
+      <div class="letter-list"><article class="letter-card uploaded-letter reveal" id="uploadedLetter" hidden><span class="letter-index">LETTER FROM THE HEART</span><div><h3>Your letter, in your own words</h3><div class="letter-envelope-scene" id="letterEnvelope"><div class="letter-envelope-back"></div><div class="letter-envelope-flap"></div><div class="letter-photo-frame"><img id="letterPhoto" alt="Photograph of a personal letter"></div><div class="letter-envelope-seal">♡</div></div><p class="letter-photo-note">A little piece of your heart, kept just as it was written.</p></div><span class="letter-flower" aria-hidden="true">✿</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 01</span><div><h3>To the little girl</h3><p>Sometimes, I wish I could travel back in time and tell that little girl how wonderful her future would be. How many beautiful moments she would experience, how much she would grow, and how many reasons she would have to smile.</p><span class="letter-sign">For every version of you.</span></div><span class="letter-flower">✳</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 02</span><div><h3>Look how far you've come</h3><p>Somewhere between those little steps and the person you are today, life gave you memories, lessons, laughter, and beautiful moments. Every version of you deserves to be celebrated.</p><span class="letter-sign">Especially the you of today.</span></div><span class="letter-flower">✳</span></article>
         <article class="letter-card reveal"><span class="letter-index">LETTER 03</span><div><h3>A wish for your future</h3><p>May your 18th year bring you opportunities you never imagined, happiness that stays, people who appreciate your heart, and dreams that become reality.</p><span class="letter-sign">The best is still ahead.</span></div><span class="letter-flower">✳</span></article>
