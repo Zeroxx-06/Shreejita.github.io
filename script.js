@@ -309,7 +309,7 @@ function buildTimelineRoute() {
   const length=progress.getTotalLength();progress.style.strokeDasharray=String(length);progress.style.strokeDashoffset=String(length);
   const update=()=>{
     const rect=container.getBoundingClientRect(),vh=window.innerHeight||1;
-    const fraction=Math.max(0,Math.min(1,(vh*.78-rect.top)/(rect.height+vh*.0)));
+    const fraction=Math.max(0,Math.min(1,(vh*.78-rect.top)/(rect.height+vh*.78)));
     progress.style.strokeDashoffset=String(length*(1-fraction));
     const point=progress.getPointAtLength(length*fraction);head.setAttribute('cx',point.x);head.setAttribute('cy',point.y);
     const current=Math.min(items.length-1,Math.floor(fraction*items.length));
