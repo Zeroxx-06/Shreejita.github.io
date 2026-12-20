@@ -391,20 +391,30 @@ function initPhotoEffects() {
 }
 function initUploads() { $$('[data-upload]').forEach(input=>input.addEventListener('change',()=>handleUpload(input))); }
 function initMusic() {
-  const button=$('#musicToggle'),audio=$('#backgroundAudio');if(!button||!audio)return;
-  // Pre-start silently while the birthday intro is playing. Muted autoplay is
-  // generally permitted by browsers; the track is faded in when the intro ends.
-  audio.volume=0;
-  audio.muted=true;
-  audio.play().catch(()=>{ /* A user gesture will start it after the intro. */ });
-  button.addEventListener('click',()=>{
-    if(audio.paused){
-      audio.muted=false;audio.volume=0.12;
-      audio.play().then(()=>{button.textContent='Ⅱ';}).catch(()=>toast('Your browser blocked audio playback.'));
-    } else {audio.pause();button.textContent='♪';}
+  const button=$('#musicToggle'),audio=$('#backgroundAudio');if(!audio)return;
+  // Start the soundtrack as soon as the page opens. Keep it running through
+  // the intro and into the main site; loop prevents a gap at the end of the file.
+  let userPaused=false;
+  audio.loop=true;audio.preload='auto';audio.volume=0.12;audio.muted=false;
+  const syncButton=()=>{if(button)button.textContent=audio.paused?'♪':'Ⅱ';};
+  const startMusic=()=>{
+    if(userPaused)return;
+    audio.muted=false;audio.volume=0.12;
+    const playPromise=audio.play();
+    if(playPromise&&typeof playPromise.catch==='function')playPromise.then(syncButton).catch(()=>syncButton());
+  };
+  startMusic();
+  // If autoplay is denied, start at the earliest permitted visitor interaction.
+  const retryStart=()=>{if(!userPaused)startMusic();};
+  ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,retryStart,{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryStart();});
+  audio.addEventListener('play',syncButton);
+  audio.addEventListener('pause',syncButton);
+  audio.addEventListener('ended',()=>{if(!userPaused){audio.currentTime=0;startMusic();}});
+  if(button)button.addEventListener('click',()=>{
+    if(audio.paused){userPaused=false;startMusic();}
+    else{userPaused=true;audio.pause();}
   });
-  audio.addEventListener('play',()=>{button.textContent='Ⅱ';});
-  audio.addEventListener('pause',()=>{button.textContent='♪';});
 }
 function initMotionToggle() {
   const button=$('#motionToggle');if(!button)return;
@@ -751,30 +761,16 @@ function initBirthdayVideoIntro() {
   if(!overlay||!video)return;
   let finished=false;
   const sound=$('#birthdayIntroSound'),skip=$('#birthdayIntroSkip');
-  // Sound is attempted automatically; remove the manual enable-sound control.
-  if(sound)sound.hidden=true;
+  // Keep the visitor's Enable sound / Sound on control visible.
   const finishIntro=()=>{
     if(finished)return;finished=true;
     markIntroDone();
-    // Begin the background track automatically as the intro ends.
+    // Keep the same background track running; do not restart it at the intro transition.
     const backgroundAudio=$('#backgroundAudio');
     if(backgroundAudio){
-      // Fade in the track that was silently pre-started during the intro.
-      backgroundAudio.volume=0.12;
-      backgroundAudio.muted=false;
-      const syncMusicButton=()=>{const musicButton=$('#musicToggle');if(musicButton)musicButton.textContent='Ⅱ';};
-      if(!backgroundAudio.paused){syncMusicButton();}
-      else {
-        backgroundAudio.play().then(syncMusicButton).catch(()=>{
-          // Browsers may still require a fresh gesture before audible playback.
-          const resumeAfterGesture=()=>{
-            backgroundAudio.muted=false;backgroundAudio.volume=0.12;
-            backgroundAudio.play().then(syncMusicButton).catch(()=>{});
-            ['pointerdown','keydown','touchstart'].forEach(type=>document.removeEventListener(type,resumeAfterGesture));
-          };
-          ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,resumeAfterGesture,{once:true,passive:true}));
-        });
-      }
+      backgroundAudio.loop=true;backgroundAudio.volume=0.12;backgroundAudio.muted=false;
+      if(backgroundAudio.paused)backgroundAudio.play().catch(()=>{});
+      const musicButton=$('#musicToggle');if(musicButton&&!backgroundAudio.paused)musicButton.textContent='Ⅱ';
     }
     try{video.pause();}catch(_){}
     const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
@@ -788,8 +784,16 @@ function initBirthdayVideoIntro() {
   video.querySelectorAll('source').forEach(source=>source.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';},{once:true}));
   video.addEventListener('playing',()=>{video.controls=false;},{once:true});
   if(sound)sound.addEventListener('click',async()=>{
-    try{video.muted=false;video.volume=1;await video.play();sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}
-    catch(_){video.controls=true;sound.textContent='Tap play to start video';}
+    try{
+      video.muted=false;video.volume=1;await video.play();
+      const backgroundAudio=$('#backgroundAudio');
+      if(backgroundAudio){backgroundAudio.muted=false;backgroundAudio.volume=0.12;backgroundAudio.loop=true;await backgroundAudio.play();}
+      sound.textContent='♫ Sound on';sound.classList.add('is-enabled');
+    } catch(_){
+      sound.textContent='♫ Tap to enable sound';
+      const backgroundAudio=$('#backgroundAudio');
+      if(backgroundAudio){backgroundAudio.muted=false;backgroundAudio.volume=0.12;backgroundAudio.play().catch(()=>{});}
+    }
   });
   const attempt=async()=>{
     // Request audible autoplay immediately when the page opens.
