@@ -769,28 +769,26 @@ function initBirthdayVideoIntro() {
   const finishIntro=()=>{
     if(finished)return;finished=true;
     markIntroDone();
-    // Start the website soundtrack only after the intro has completely finished.
-    if(typeof window.startBirthdayBackgroundMusic==='function'){
-      window.startBirthdayBackgroundMusic();
-    }
-    // Stop and reset every intro audio source immediately before revealing the site.
-    try{video.pause();video.muted=true;video.volume=0;video.currentTime=0;}catch(_){}
-    const backdrop=$('.birthday-video-backdrop',overlay);
-    if(backdrop){
-      try{backdrop.pause();backdrop.muted=true;backdrop.volume=0;backdrop.currentTime=0;}catch(_){}
-    }
-    // Explicitly stop any intro-only audio element; do not touch the website soundtrack.
+    // First stop every intro media source. Only after that may the website
+    // soundtrack start, preventing even a brief overlap between the two tracks.
     overlay.querySelectorAll('audio,video').forEach(media=>{
       try{media.pause();media.muted=true;media.volume=0;media.currentTime=0;}catch(_){}
     });
     overlay.classList.add('is-leaving');
-    const remove=()=>{if(overlay.isConnected)overlay.remove();};
-    overlay.addEventListener('transitionend',remove,{once:true});setTimeout(remove,1500);
+    const remove=()=>{
+      if(overlay.isConnected)overlay.remove();
+      // Start the website soundtrack only after the intro overlay is dismissed.
+      if(typeof window.startBirthdayBackgroundMusic==='function'){
+        window.startBirthdayBackgroundMusic();
+      }
+    };
+    overlay.addEventListener('transitionend',remove,{once:true});
+    setTimeout(remove,1450);
   };
   if(skip)skip.addEventListener('click',finishIntro,{once:true});
   video.addEventListener('ended',finishIntro,{once:true});
-  video.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';},{once:true});
-  video.querySelectorAll('source').forEach(source=>source.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';},{once:true}));
+  video.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';finishIntro();},{once:true});
+  video.querySelectorAll('source').forEach(source=>source.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';finishIntro();},{once:true}));
   video.addEventListener('playing',()=>{video.controls=false;},{once:true});
   if(sound)sound.addEventListener('click',async()=>{
     // This control enables ONLY the intro video's audio. Website music must
@@ -828,7 +826,7 @@ function init() {
   if(document.documentElement.dataset.birthdayInitialized==='1')return;
   document.documentElement.dataset.birthdayInitialized='1';
   initBirthdayVideoIntro();
-  window.setTimeout(markIntroDone, 26000);
+  // Intro-dependent choreography is released only by the real video end or Skip action.
   loadSavedPersonalization();
   const steps=[initTimeline,initBirthdaySettings,initPhotoEffects,initUploads,initMusic,initMotionToggle,initGift,initNavigation,initButterflySystem,initBackgroundAnimation,initAmbientPetals,initFlowerTouch,initScrollCinemas,initMicroInteractions,setupScrollScenes];
   steps.forEach(step=>{try{step();}catch(error){console.error('Birthday feature initialization failed: '+step.name,error);}});
