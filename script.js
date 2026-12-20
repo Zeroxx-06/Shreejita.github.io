@@ -392,13 +392,10 @@ function initPhotoEffects() {
 function initUploads() { $$('[data-upload]').forEach(input=>input.addEventListener('change',()=>handleUpload(input))); }
 function initMusic() {
   const button=$('#musicToggle'),audio=$('#backgroundAudio');if(!button||!audio)return;
-  // Keep the birthday soundtrack subtle and unobtrusive.
+  // Start only when the intro finishes; keep it soft and unobtrusive.
   audio.volume=0.12;
-  const playMusic=()=>audio.play().then(()=>{button.textContent='Ⅱ';}).catch(()=>{button.textContent='♪';});
-  // Browsers may block autoplay until the visitor interacts with the page.
-  playMusic();
   button.addEventListener('click',()=>{
-    if(audio.paused)playMusic();
+    if(audio.paused)audio.play().then(()=>{button.textContent='Ⅱ';}).catch(()=>toast('Your browser blocked audio playback.'));
     else{audio.pause();button.textContent='♪';}
   });
   audio.addEventListener('play',()=>{button.textContent='Ⅱ';});
@@ -752,6 +749,23 @@ function initBirthdayVideoIntro() {
   const finishIntro=()=>{
     if(finished)return;finished=true;
     markIntroDone();
+    // Begin the background track automatically as the intro ends.
+    const backgroundAudio=$('#backgroundAudio');
+    if(backgroundAudio){
+      backgroundAudio.volume=0.12;
+      backgroundAudio.play().then(()=>{
+        const musicButton=$('#musicToggle');if(musicButton)musicButton.textContent='Ⅱ';
+      }).catch(error=>{
+        // Autoplay restrictions differ by browser; retry once the page receives a user gesture.
+        const resumeAfterGesture=()=>{
+          backgroundAudio.play().then(()=>{
+            const musicButton=$('#musicToggle');if(musicButton)musicButton.textContent='Ⅱ';
+          }).catch(()=>{});
+          ['pointerdown','keydown','touchstart'].forEach(type=>document.removeEventListener(type,resumeAfterGesture));
+        };
+        ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,resumeAfterGesture,{once:true,passive:true}));
+      });
+    }
     try{video.pause();}catch(_){}
     const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
     overlay.classList.add('is-leaving');
