@@ -793,15 +793,14 @@ function initBirthdayVideoIntro() {
   video.querySelectorAll('source').forEach(source=>source.addEventListener('error',()=>{if(sound)sound.textContent='Video unavailable — Skip intro';},{once:true}));
   video.addEventListener('playing',()=>{video.controls=false;},{once:true});
   if(sound)sound.addEventListener('click',async()=>{
+    // This control enables ONLY the intro video's audio. Website music must
+    // remain silent until finishIntro() is called.
     try{
-      video.muted=false;video.volume=1;await video.play();
-      const backgroundAudio=$('#backgroundAudio');
-      if(backgroundAudio){backgroundAudio.muted=false;backgroundAudio.volume=0.12;backgroundAudio.loop=true;await backgroundAudio.play();}
+      video.muted=false;video.volume=1;
+      await video.play();
       sound.textContent='♫ Sound on';sound.classList.add('is-enabled');
     } catch(_){
       sound.textContent='♫ Tap to enable sound';
-      const backgroundAudio=$('#backgroundAudio');
-      if(backgroundAudio){backgroundAudio.muted=false;backgroundAudio.volume=0.12;backgroundAudio.play().catch(()=>{});}
     }
   });
   const attempt=async()=>{
