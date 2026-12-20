@@ -118,7 +118,7 @@ async function loadMedia() {
   for (const key of mediaKeys) {
     try {
       const stored=await mediaGet(key);
-      const value=stored || (CONFIG.media && CONFIG.media[key]) || (key==='child'?(CONFIG.media||{}).childhood:key==='now'?(CONFIG.media||{}).current:'');
+      const value=key==='child'?'Baby%20suzu%201.jpg':(stored || (CONFIG.media && CONFIG.media[key]) || (key==='child'?(CONFIG.media||{}).childhood:key==='now'?(CONFIG.media||{}).current:''));
       if (!value) continue;
       state[key]=value;
       if(key==='child'||key==='now') renderPortrait(key,value);
