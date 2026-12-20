@@ -19,7 +19,7 @@
     #mainContent .hero-art,#mainContent .timeline-section,
     #mainContent .portrait-section,#mainContent .letters-section,
     #mainContent .college-section,#mainContent .final-section,
-    #mainContent .footer{visibility:visible!important;transform:none!important}
+    #mainContent .footer{visibility:visible!important;opacity:1!important;transform:none!important}
     #mainContent .hero{min-height:680px}
     #mainContent .hero-copy{position:relative;z-index:2}
     #mainContent .hero-art{position:relative;min-height:320px}
@@ -32,3 +32,109 @@
   <script defer src="bouquet.js?v=20261221-1"></script>
   <script defer src="fairy.js?v=20261222-1"></script>
 </head>
+<body>
+  <div class="cinematic-world" id="cinematicWorld" aria-hidden="true"><canvas id="worldCanvas"></canvas><div class="world-fog fog-a"></div><div class="world-fog fog-b"></div><div class="world-rays"></div></div>
+  <canvas id="butterflyCanvas" aria-hidden="true"></canvas>
+  <button id="butterflyWishButton" class="butterfly-wish-hit" type="button" aria-label="Click the butterfly for a birthday wish" title="A little birthday wish"></button>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="ambient-petals" id="ambientPetals" aria-hidden="true"></div>
+
+  <section id="birthdayVideoIntro" class="birthday-video-intro" aria-label="Birthday video introduction">
+    <video class="birthday-video-backdrop" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="https://raw.githubusercontent.com/Zeroxx-06/Shreejita.github.io/main/Its%20my%20birthday%20YAAAAY_%23explore%20%23fyp%20%23beybladeburst%20%23foryou%20%23animation.mp4" type="video/mp4"></video>
+    <video id="birthdayIntroVideo" class="birthday-video-main" autoplay playsinline preload="auto" controls><source src="https://raw.githubusercontent.com/Zeroxx-06/Shreejita.github.io/main/Its%20my%20birthday%20YAAAAY_%23explore%20%23fyp%20%23beybladeburst%20%23foryou%20%23animation.mp4" type="video/mp4"></video>
+    <div class="birthday-intro-actions"><button id="birthdayIntroSound" type="button" class="birthday-intro-sound" aria-label="Enable video sound">♫ Enable sound</button><button id="birthdayIntroSkip" type="button" class="birthday-intro-skip">Skip intro ↗</button></div>
+  </section>
+  <main id="mainContent" class="site-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#top" aria-label="Back to top"><span class="wordmark-icon">✳</span><span>Shreejite<span class="wordmark-dot">.</span></span></a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#story">The story</a><a href="#portraits">Then & now</a><a href="#letters">A few words</a><a href="#gift">The surprise</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" id="musicToggle" aria-label="Play background music" title="Music">♪</button><button class="icon-button" id="motionToggle" aria-label="Pause garden animations" title="Pause garden animations">Ⅱ</button>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span> A CELEBRATION OF YOU · CHAPTER 18</p>
+        <h2 class="hero-title reveal">A beautiful journey<br>begins <em>here.</em></h2>
+        <p class="hero-description reveal">HAPPY 18TH BIRTHDAY, SHREEJITA — eighteen chapters, a garden of memories, and a thousand beautiful things still to come.</p>
+        <a class="pill-button reveal" href="#story">Begin the journey <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-label="A hand-tied bouquet of blooming pink lilies and roses wrapped in pink paper with a white ribbon bow">
+        <div class="hero-art-orbit orbit-one"></div><div class="hero-art-orbit orbit-two"></div>
+        <div class="fbb-zoom">
+          <div class="fbb-stage-inner">
+            <div class="fbb-stage" id="fbbStage" role="button" tabindex="0" aria-label="A hand-tied bouquet of pink lilies and roses wrapped in pink paper with a white ribbon bow, surrounded by blue butterflies — touch any flower and it blows away while a new one grows right back">
+              <canvas class="fbb-canvas fbb-canvas-back" id="fbbCanvasBack" aria-hidden="true"></canvas>
+              <div class="fbb-svg-host fbb-parallax" id="fbbSvgHost" aria-hidden="true"></div>
+              <canvas class="fbb-canvas fbb-canvas-front" id="fbbCanvasFront" aria-hidden="true"></canvas>
+              <div class="fbb-light" id="fbbLight" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-art-caption"><span>CHAPTER 018</span><span>THE BEAUTIFUL YOU</span></div>
+      </div>
+      <div class="hero-bottom"><span>SHREEJITE</span><span class="scroll-line"></span><span>18 YEARS · ONE BEAUTIFUL STORY</span></div>
+    </section>
+
+    <section class="intro section-pad reveal" id="story">
+      <p class="eyebrow"><span class="eyebrow-line"></span> THE BEGINNING OF EVERYTHING</p>
+      <div class="intro-grid">
+        <h2 class="section-title">Before you knew<br>how far you'd <em>go.</em></h2>
+        <div class="intro-note"><span class="note-number">01 / 18</span><p>There was a little girl with a whole universe ahead of her. Eighteen chapters later, the story is still unfolding — and somehow, it keeps getting more beautiful.</p><span class="signature">With love, always.</span></div>
+      </div>
+    </section>
+
+    <section class="timeline-section section-pad">
+      <div class="section-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> THE YEARS THAT MADE YOU</p><h2 class="section-title">18 little <em>chapters.</em></h2></div><p class="section-aside">Not every year needs a photograph<br>to be worth remembering.</p></div>
+      <div class="timeline" id="timeline" aria-label="18-year life timeline"></div>
+      <p class="timeline-end reveal">And every chapter brought you here. <span>♡</span></p>
+    </section>
+
+    <section class="portrait-section section-pad" id="portraits">
+      <div class="section-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> TWO MOMENTS · ONE JOURNEY</p><h2 class="section-title">Then, <em>and now.</em></h2></div><p class="section-aside">A little glimpse of where it began,<br>and the wonderful person you are.</p></div>
+      <div class="portrait-grid">
+        <article class="portrait-card portrait-child reveal">
+          <div class="portrait-topline"><span>01 — THE LITTLE ONE</span><span>THEN</span></div>
+          <div class="portrait-frame"><canvas id="childCanvas" aria-label="Childhood portrait pixel reveal"></canvas><div class="portrait-empty" id="childEmpty"><span>01</span><b>Your first little chapter</b><small>A special childhood memory will appear here</small></div></div>
+          <div class="portrait-caption"><h3>Once upon a time...</h3><p>She had no idea how beautiful her journey would become.</p></div>
+</article>
+        <article class="portrait-card portrait-now reveal">
+          <div class="portrait-topline"><span>02 — THE BEAUTIFUL YOU</span><span>NOW</span></div>
+          <div class="portrait-frame"><canvas id="nowCanvas" aria-label="Current portrait pixel reveal"></canvas><div class="portrait-empty" id="nowEmpty"><span>18</span><b>Look at you now</b><small>A special birthday portrait will appear here</small></div></div>
+          <div class="portrait-caption"><h3>And look at you now...</h3><p>18 years of growing, learning, smiling, dreaming, and becoming YOU.</p></div>
+</article>
+      </div>
+      <p class="photo-bridge reveal">From the little girl you once were,<br>to the wonderful person you are today.</p>
+    </section>
+
+    <section class="letters-section section-pad" id="letters">
+      <div class="letters-heading reveal"><p class="eyebrow"><span class="eyebrow-line"></span> A FEW THINGS WORTH SAYING</p><h2 class="section-title">If these years<br>could <em>speak...</em></h2></div>
+      <div class="letter-list"><article class="letter-card uploaded-letter reveal" id="uploadedLetter" hidden><span class="letter-index">LETTER FROM THE HEART</span><div><h3>Your letter, in your own words</h3><div class="letter-envelope-scene" id="letterEnvelope"><div class="letter-envelope-back"></div><div class="letter-envelope-flap"></div><div class="letter-photo-frame"><img id="letterPhoto" alt="Photograph of a personal letter"></div><div class="letter-envelope-seal">♡</div></div><p class="letter-photo-note">A little piece of your heart, kept just as it was written.</p></div><span class="letter-flower" aria-hidden="true">✿</span></article>
+        <article class="letter-card reveal"><span class="letter-index">LETTER 01</span><div><h3>To the little girl</h3><p>Sometimes, I wish I could travel back in time and tell that little girl how wonderful her future would be. How many beautiful moments she would experience, how much she would grow, and how many reasons she would have to smile.</p><span class="letter-sign">For every version of you.</span></div><span class="letter-flower">✳</span></article>
+        <article class="letter-card reveal"><span class="letter-index">LETTER 02</span><div><h3>Look how far you've come</h3><p>Somewhere between those little steps and the person you are today, life gave you memories, lessons, laughter, and beautiful moments. Every version of you deserves to be celebrated.</p><span class="letter-sign">Especially the you of today.</span></div><span class="letter-flower">✳</span></article>
+        <article class="letter-card reveal"><span class="letter-index">LETTER 03</span><div><h3>A wish for your future</h3><p>May your 18th year bring you opportunities you never imagined, happiness that stays, people who appreciate your heart, and dreams that become reality.</p><span class="letter-sign">The best is still ahead.</span></div><span class="letter-flower">✳</span></article>
+      </div>
+    </section>
+
+    <section class="college-section section-pad" id="gift">
+      <div class="college-copy reveal"><p class="eyebrow"><span class="eyebrow-line"></span> ONE MORE LITTLE THING</p><h2 class="section-title">Your surprise<br>isn't over <em>yet.</em></h2><p>Your gift is waiting for you. But there's a little twist...</p><p>Go enjoy your college day, make some memories, and when you're back, there's something special waiting for you.</p><div class="unlock-status" id="unlockStatus">THE LITTLE SURPRISE IS READY WHEN YOU ARE</div><button class="pill-button" id="giftButton">I'm back from college <span>↗</span></button></div>
+      <div class="gift-stage reveal"><div class="gift-aura"></div><div class="gift-box" id="giftBox" aria-hidden="true"><div class="gift-lid"></div><div class="gift-body"></div><div class="gift-ribbon-v"></div><div class="gift-ribbon-h"></div><div class="gift-bow"><i></i><b></b></div></div><div class="gift-spark gift-spark-a">✦</div><div class="gift-spark gift-spark-b">✧</div><div class="gift-stage-label">A LITTLE BOX OF HAPPINESS</div></div>
+    </section>
+
+    <section class="reveal-section" id="giftReveal" hidden>
+      <div class="reveal-content"><p class="eyebrow">A LITTLE SURPRISE, JUST FOR YOU</p><h2>YOUR LITTLE SURPRISE<br>IS FINALLY HERE!</h2><p class="reveal-message" id="revealMessage">May your days be full of laughter, your heart full of love, and your dreams closer than ever. You deserve every beautiful thing life has to offer.</p><div class="letter-envelope"><div class="letter-envelope-flap"></div><div class="letter-envelope-note">A note for you, with all my heart.</div></div><div class="optional-media" id="secretMedia"></div><button class="pill-button" id="readFinal">Read one last thing <span>↓</span></button></div>
+  </section>
+
+    <section class="final-section section-pad" id="finale">
+      <div class="final-photo-wrap reveal"><div class="final-photo-placeholder" id="finalPhotoPlaceholder"><span>18</span><small>YOUR PHOTO WILL LIVE HERE</small></div><img id="finalPhoto" alt="A portrait celebrating her eighteenth birthday" hidden></div>
+      <div class="final-copy reveal"><p class="eyebrow">THE NEXT CHAPTER STARTS NOW</p><h2>18 looks<br><em>beautiful</em> on you.</h2><p>Keep smiling. Keep dreaming. Keep being the wonderful person you are.</p><strong>HAPPY 18TH BIRTHDAY! <span>♡</span></strong><small>Some memories are too beautiful to put into words. This little website is just one way to celebrate you.</small><button class="pill-button" id="replayButton">Replay our journey <span>↗</span></button></div>
+    </section>
+    <footer class="footer"><a class="wordmark" href="#top"><span class="wordmark-icon">✳</span><span>Shreejite<span class="wordmark-dot">.</span></span></a><span>MADE FOR A BEAUTIFUL SOUL · WITH LOVE</span><a href="#top" id="backToTop">BACK TO THE TOP ↑</a></footer>
+  </main><audio id="backgroundAudio" loop></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
