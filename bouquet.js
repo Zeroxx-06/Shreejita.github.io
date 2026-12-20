@@ -1,11 +1,19 @@
 /* ============================================================
-   FOREVER BLOOM — cinematic birthday bouquet
+   FOREVER BLOOM — cinematic birthday bouquet (v3)
    A fully procedural flower bouquet (SVG geometry + Canvas FX).
    Nothing here uses images, videos or external assets.
 
    Integration: self-initialises inside the hero .hero-art stage,
    exactly where the old hero flowers used to be, and never
    touches the rest of the birthday website.
+
+   NEW in v3 — MAGICAL TOUCH: every individual lily and rose is
+   independently interactive.  Touch a flower and:
+     IDLE → TOUCHED → BLOWING → FALLING → REGENERATING → IDLE
+   it bends in a random breeze, detaches from its stem, flies
+   away on a curved falling path shedding petals and glowing
+   specks, while a NEW flower grows from the exact same spot
+   within ~1 second.  Endless, repeatable, per-flower.
    ============================================================ */
 (() => {
   'use strict';
@@ -144,7 +152,7 @@
   }
 
   /* rose: layered rings of individually shaped petals + curled center */
-  function rose(cx, cy, R, rot, ringDelay) {
+  function roseHead(R, ringDelay) {
     const rings = [
       { n: 3, r: .32, c: '#5a1836' },
       { n: 4, r: .50, c: '#72264a' },
@@ -152,7 +160,7 @@
       { n: 5, r: .84, c: '#9f4468' },
       { n: 6, r: 1.0, c: '#b5567c' }
     ];
-    let out = `<g transform="translate(${cx} ${cy}) rotate(${rot})"><g class="fbb-rose">`;
+    let out = `<g class="fbb-rose" style="animation-duration:${f1(rr(7.6, 9.8))}s;animation-delay:-${f1(rr(0, 4))}s">`;
     out += `<ellipse cx="0" cy="${f1(R * .06)}" rx="${f1(R * .8)}" ry="${f1(R * .34)}" fill="url(#fbbFlowerShadow)"/>`;
     out += `<g class="fbb-rfade"><circle cx="0" cy="0" r="${f1(R * .40)}" fill="#4e1630"/></g>`;
     rings.forEach((ring, k) => {
@@ -171,12 +179,12 @@
       `<path d="M-4,3 C -10,-4 1,-13 7,-6 C 11,-1 5,6 -1,4" fill="none" stroke="#521631" stroke-width="2.4" stroke-linecap="round"/>` +
       `<circle cx="1" cy="-1" r="2.8" fill="#3e1127"/>` +
       `<circle cx="${f1(-R * .1)}" cy="${f1(-R * .12)}" r="${f1(R * .95)}" fill="url(#fbbRoseSheen)"/>` +
-      `</g></g></g>`;
+      `</g></g>`;
     return out;
   }
 
   /* lily: six recurved tepals, veins, spots, stamens, pistil */
-  function lily(cx, cy, R, rot, tone, petalDelay) {
+  function lilyHead(R, tone, petalDelay) {
     const L = R, W = R * .58;
     const grad = tone === 0 ? 'fbbLilyA' : tone === 1 ? 'fbbLilyB' : 'fbbLilyC';
     const petalPath = `M0,-4 C ${f1(-W * .50)},${f1(-L * .22)} ${f1(-W * .66)},${f1(-L * .52)} ${f1(-W * .40)},${f1(-L * .80)} C ${f1(-W * .26)},${f1(-L * .94)} ${f1(-W * .10)},${f1(-L * 1.0)} ${f1(W * .04)},${f1(-L * .97)} C ${f1(W * .22)},${f1(-L * .90)} ${f1(W * .40)},${f1(-L * .62)} ${f1(W * .46)},${f1(-L * .36)} C ${f1(W * .50)},${f1(-L * .16)} ${f1(W * .28)},${f1(-L * .04)} 0,-4 Z`;
@@ -217,14 +225,89 @@
     const px = 2, py = -pistilLen;
     const pistil = `<path d="M0,0 C 2,${f1(-pistilLen * .35)} -2,${f1(-pistilLen * .6)} ${px},${f1(py)}" fill="none" stroke="#8fae6b" stroke-width="3" stroke-linecap="round"/>` +
       `<ellipse cx="${px}" cy="${f1(py - 2)}" rx="4.6" ry="6.4" fill="#c4d69a" stroke="#7fa05e" stroke-width="1"/>`;
-    return `<g transform="translate(${cx} ${cy}) rotate(${rot})"><g class="fbb-lily">` +
+    return `<g class="fbb-lily" style="animation-duration:${f1(rr(7.2, 9.6))}s;animation-delay:-${f1(rr(0, 4))}s">` +
       `<ellipse cx="0" cy="${f1(R * .08)}" rx="${f1(R * .72)}" ry="${f1(R * .3)}" fill="url(#fbbFlowerShadow)"/>` +
       petals +
       `<g class="fbb-lcore" data-delay="${petalDelay + 620}">` +
       stamens + pistil +
       `<circle cx="0" cy="0" r="4" fill="#ffe9a8" opacity=".95"/>` +
       `<ellipse cx="0" cy="2" rx="${f1(R * .3)}" ry="${f1(R * .14)}" fill="#7c1a3f" opacity=".3"/>` +
-      `</g></g></g>`;
+      `</g></g>`;
+  }
+
+  /* ============================================================
+     1b. FLOWER LAYOUT + STEMS — every flower gets a unique id,
+     an exact original position and its own stem rising from
+     behind the wrapping paper, so a replacement can physically
+     GROW from the very same spot.
+     ============================================================ */
+  const FLOWERS_LAYOUT = [
+    /* interleaved paint order (bottom → top inside the cluster) */
+    { id: 'lily-0', kind: 'lily', x: 296, y: 286, R: 100, rot: -14, tone: 0, petalDelay: 2700, by: 492 },
+    { id: 'rose-0', kind: 'rose', x: 352, y: 225, R: 56,  rot: 8,   ringDelay: 2450, by: 494 },
+    { id: 'lily-2', kind: 'lily', x: 398, y: 186, R: 86,  rot: -2,  tone: 2, petalDelay: 3420, by: 502 },
+    { id: 'rose-1', kind: 'rose', x: 462, y: 240, R: 56,  rot: -8,  ringDelay: 2710, by: 496 },
+    { id: 'lily-1', kind: 'lily', x: 506, y: 276, R: 98,  rot: 13,  tone: 1, petalDelay: 3080, by: 496 },
+    { id: 'rose-2', kind: 'rose', x: 400, y: 308, R: 60,  rot: 0,   ringDelay: 2970, by: 500 },
+    { id: 'lily-3', kind: 'lily', x: 330, y: 398, R: 92,  rot: -30, tone: 1, petalDelay: 3760, by: 504 },
+    { id: 'rose-3', kind: 'rose', x: 270, y: 368, R: 44,  rot: 22,  ringDelay: 3230, by: 500 },
+    { id: 'lily-4', kind: 'lily', x: 470, y: 404, R: 94,  rot: 26,  tone: 0, petalDelay: 4100, by: 504 },
+    { id: 'rose-4', kind: 'rose', x: 530, y: 370, R: 46,  rot: -18, ringDelay: 3490, by: 502 }
+  ];
+  /* geometry is fixed per flower (stable across regenerations);
+     petal details are re-randomised on every regrowth instead */
+  const flowerCfgs = FLOWERS_LAYOUT.map(f => Object.assign({}, f, {
+    bx: f.x,                                   /* stem base sits exactly under the head */
+    bow: rr(-16, 16),                          /* organic curve of the stem */
+    leafAng: (f.x < 400 ? -1 : 1) * rr(34, 58),
+    twoLeaves: (f.by - f.y) > 150
+  }));
+
+  function stemInner(f) {
+    const tipY = f.y + f.R * .16 - f.by;       /* negative: reaches up to just under the head */
+    const bow = f.bow;
+    const w = f.kind === 'lily' ? 5.6 : 4.6;
+    const d = 'M0,0 C ' + f1(bow * .45) + ',' + f1(tipY * .38) + ' ' + f1(-bow * .5) + ',' + f1(tipY * .72) + ' 0,' + f1(tipY);
+    let s = '<g class="fbb-stem-anim">';
+    s += '<path d="' + d + '" fill="none" stroke="#2e7a4e" stroke-width="' + w + '" stroke-linecap="round"/>';
+    s += '<path d="' + d + '" fill="none" stroke="#173f2a" stroke-opacity=".45" stroke-width="' + f1(w * .5) + '" transform="translate(1.8 0)"/>';
+    s += '<path d="' + d + '" fill="none" stroke="#63b884" stroke-opacity=".4" stroke-width="1.3" transform="translate(-1.5 0)"/>';
+    const lx = f1(bow * .35), ly = f1(tipY * .52);
+    s += '<g transform="translate(' + lx + ' ' + ly + ') rotate(' + f1(f.leafAng) + ')"><g class="fbb-sleaf">' +
+      '<path d="M0,0 C -8,-8 -11,-18 -7,-28 C -2,-22 4,-12 2,-2 Z" fill="url(#fbbLeafG)" stroke="#12402a" stroke-opacity=".5" stroke-width="1.1"/>' +
+      '<path d="M0,-4 C -3,-11 -5,-18 -5,-24" fill="none" stroke="#9fd8ae" stroke-opacity=".5" stroke-width="1.1"/>' +
+      '</g></g>';
+    if (f.twoLeaves) {
+      s += '<g transform="translate(' + f1(-bow * .3) + ' ' + f1(tipY * .74) + ') rotate(' + f1(-f.leafAng * .8) + ')"><g class="fbb-sleaf">' +
+        '<path d="M0,0 C 8,-8 11,-18 7,-28 C 2,-22 -4,-12 -2,-2 Z" fill="url(#fbbLeafG)" stroke="#12402a" stroke-opacity=".5" stroke-width="1.1"/>' +
+        '<path d="M0,-4 C 3,-11 5,-18 5,-24" fill="none" stroke="#9fd8ae" stroke-opacity=".5" stroke-width="1.1"/>' +
+        '</g></g>';
+    }
+    s += '</g>';
+    return s;
+  }
+
+  function flowerInner(f, withDelays) {
+    const head = f.kind === 'lily'
+      ? lilyHead(f.R, f.tone, withDelays ? f.petalDelay : 0)
+      : roseHead(f.R, withDelays ? f.ringDelay : 0);
+    return '<g class="fbb-fpos" transform="translate(' + f.x + ' ' + f.y + ')">' +
+      '<g class="fbb-fbend">' +
+      '<g class="fbb-fhead">' +
+      '<g transform="rotate(' + f.rot + ')">' +
+      head +
+      '</g>' +
+      '</g>' +
+      '</g>' +
+      '</g>';
+  }
+
+  function stemMarkup(f) {
+    return '<g class="fbb-stem" data-stem-for="' + f.id + '" transform="translate(' + f.bx + ' ' + f.by + ')">' + stemInner(f) + '</g>';
+  }
+
+  function flowerMarkup(f, withDelays) {
+    return '<g class="fbb-flower" data-flower-id="' + f.id + '">' + flowerInner(f, withDelays) + '</g>';
   }
 
   /* wrapper: back cup + mid fold (behind flowers) */
@@ -321,24 +404,10 @@
   }
 
   function buildSVG() {
-    /* --- flowers layout (hand-arranged, art-directed) --- */
     const leavesBack = [
       [180, 340, -38, 130], [620, 336, 40, 126], [232, 268, -62, 110],
       [566, 262, 60, 112], [150, 420, -12, 96], [652, 416, 14, 98],
       [270, 220, -78, 88], [532, 214, 76, 90]
-    ];
-    const leavesMid = [
-      [352, 300, -30, 74], [448, 306, 28, 76], [320, 336, -24, 62],
-      [484, 340, 26, 62], [368, 384, -12, 56], [436, 386, 14, 56]
-    ];
-    const roses = [
-      [352, 225, 56, 8, 2450], [462, 240, 56, -8, 2710],
-      [400, 308, 60, 0, 2970], [270, 368, 44, 22, 3230], [530, 370, 46, -18, 3490]
-    ];
-    const lilies = [
-      [296, 286, 100, -14, 0, 2700], [506, 276, 98, 13, 1, 3080],
-      [398, 186, 86, -2, 2, 3420], [330, 398, 92, -30, 1, 3760],
-      [470, 404, 94, 26, 0, 4100]
     ];
 
     let s = '<svg viewBox="0 0 800 880" focusable="false" aria-hidden="true">';
@@ -352,24 +421,20 @@
     /* leaves peeking between the flowers */
     [[352, 300, -30, 74], [448, 306, 28, 76], [320, 336, -24, 62], [484, 340, 26, 62]]
       .forEach(lf => { s += leaf(lf[0], lf[1], lf[3], lf[2], { vein: .4 }); });
-    /* true bouquet interleaving: lily → rose → lily → rose … */
-    const L = i => lily(lilies[i][0], lilies[i][1], lilies[i][2], lilies[i][3], lilies[i][4], lilies[i][5]);
-    s += L(0);                    /* left lily */
-    s += rose(roses[0][0], roses[0][1], roses[0][2], roses[0][3], roses[0][4]);
-    s += L(2);                    /* top lily */
-    s += rose(roses[1][0], roses[1][1], roses[1][2], roses[1][3], roses[1][4]);
-    s += L(1);                    /* right lily */
-    s += rose(roses[2][0], roses[2][1], roses[2][2], roses[2][3], roses[2][4]);
-    s += L(3);                    /* lower-left lily */
-    s += rose(roses[3][0], roses[3][1], roses[3][2], roses[3][3], roses[3][4]);
-    s += L(4);                    /* lower-right lily */
-    s += rose(roses[4][0], roses[4][1], roses[4][2], roses[4][3], roses[4][4]);
+    /* stems rise from behind the paper — one per flower, same slot */
+    s += '<g class="fbb-stems">';
+    flowerCfgs.forEach(f => { s += stemMarkup(f); });
+    s += '</g>';
+    /* true bouquet interleaving: lily → rose → lily → rose …  */
+    flowerCfgs.forEach(f => { s += flowerMarkup(f, true); });
     /* two leaves accent the paper fold */
     [[368, 386, -12, 56], [436, 388, 14, 56]]
       .forEach(lf => { s += leaf(lf[0], lf[1], lf[3], lf[2], { vein: .4 }); });
     s += '</g></g>';
     s += paperFront();
     s += waistAndBow();
+    /* flying flowers travel above everything while they blow away */
+    s += '<g class="fbb-fly" aria-hidden="true"></g>';
     s += '</svg>';
     return s;
   }
@@ -378,11 +443,16 @@
      2. MOUNT + initial hidden states (only when we can animate)
      ============================================================ */
   let svg = null;
+  let flyLayer = null, clusterG = null, stemsG = null;
   let animEls = { paper: {}, leavesBack: [], leavesMid: [], roseRings: [], roseFades: [], roseCenters: [], lilyPetals: [], lilyCores: [] };
 
   function mount() {
     host.innerHTML = buildSVG();
     svg = host.querySelector('svg');
+    flyLayer = svg.querySelector('.fbb-fly');
+    clusterG = svg.querySelector('.fbb-cluster-sway');
+    stemsG = svg.querySelector('.fbb-stems');
+    svg.querySelectorAll('.fbb-flower').forEach(registerFlower);
     if (!reduceMotion && canAnimate) {
       /* everything starts hidden; the reveal timeline brings it to life */
       const ORIGIN_GATHER = '400px 664px';
@@ -427,6 +497,321 @@
       svg.querySelectorAll('.fbb-lcore').forEach(el => { el.style.opacity = '0'; animEls.lilyCores.push(el); });
     }
   }
+
+  /* ============================================================
+     2b. INDIVIDUAL FLOWER REGISTRY — one independent state
+     machine per flower:  IDLE → TOUCHED → BLOWING → FALLING →
+     REGENERATING → IDLE  (endless, per flower)
+     ============================================================ */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const flowerInstances = new Map();
+  let regenCounter = 0;
+
+  function registerFlower(el) {
+    const id = el.getAttribute('data-flower-id');
+    const f = flowerCfgs.find(c => c.id === id);
+    if (!f) return;
+    const stemEl = svg.querySelector('.fbb-stem[data-stem-for="' + id + '"]');
+    const inst = {
+      id: f.id, cfg: f, state: 'IDLE', el,
+      posEl: el.querySelector('.fbb-fpos'),
+      bendEl: el.querySelector('.fbb-fbend'),
+      headEl: el.querySelector('.fbb-fhead'),
+      stemEl: stemEl || null,
+      stemAnimEl: stemEl ? stemEl.querySelector('.fbb-stem-anim') : null,
+      timers: [], flight: null, bend: null, stemBend: null, tremble: null, stemWilt: null,
+      cleaned: false, windDir: 1, bendMax: 0, slotEl: null, stemSlotEl: null
+    };
+    flowerInstances.set(f.id, inst);
+  }
+
+  function buildFreshStem(f, oldStemEl) {
+    /* grows inside the stems layer, right where the old stem stood —
+       also works when the old stem was the last child (null ref) or gone */
+    const layer = (oldStemEl && oldStemEl.parentNode) || stemsG;
+    if (!layer) return { wrap: null, animEl: null, leafEl: null };
+    const stemWrap = document.createElementNS(SVG_NS, 'g');
+    stemWrap.setAttribute('class', 'fbb-stem');
+    stemWrap.setAttribute('data-stem-for', f.id + '-r' + (++regenCounter));
+    stemWrap.setAttribute('transform', 'translate(' + f.bx + ' ' + f.by + ')');
+    stemWrap.innerHTML = stemInner(f);
+    if (oldStemEl && oldStemEl.parentNode) layer.insertBefore(stemWrap, oldStemEl.nextSibling);
+    else layer.appendChild(stemWrap);
+    return {
+      wrap: stemWrap,
+      animEl: stemWrap.querySelector('.fbb-stem-anim'),
+      leafEl: stemWrap.querySelector('.fbb-sleaf')
+    };
+  }
+
+  function buildFreshFlower(f, slotEl) {
+    const wrap = document.createElementNS(SVG_NS, 'g');
+    wrap.setAttribute('class', 'fbb-flower');
+    wrap.setAttribute('data-flower-id', f.id);
+    wrap.innerHTML = flowerInner(f, false);
+    if (slotEl && slotEl.parentNode) slotEl.parentNode.insertBefore(wrap, slotEl);
+    else if (clusterG) clusterG.appendChild(wrap);
+    return wrap;
+  }
+
+  function releaseGrowAnims(list) {
+    list.forEach(a => { try { a.cancel(); } catch (e) {} });
+  }
+
+  /* ============================================================
+     2c. THE MAGICAL TOUCH — blow away + instant regrowth
+     ============================================================ */
+  const BEND_MS = 560;
+  const fallDuration = () => (isMobile() ? 2000 : 2450);
+  const GROW_DONE_MS = 1180;                 /* fully open in ≈1s after the fall starts */
+
+  function touchFlower(inst) {
+    if (!revealed || inst.state !== 'IDLE') return;
+    if (reduceMotion || !canAnimate) { instantRegrow(inst); return; }
+    inst.state = 'TOUCHED';
+    const f = inst.cfg;
+    const dir = Math.random() < .5 ? -1 : 1;          /* wind direction, random every time */
+    const bendMax = dir * (11 + Math.random() * 5.5); /* how far the stem bends */
+    const bendLen = f.by - f.y;                        /* pivot = stem base, exact original spot */
+    const bt = a => 'translate(0px, ' + f1(bendLen) + 'px) rotate(' + f1(a) + 'deg) translate(0px, ' + f1(-bendLen) + 'px)';
+    const px = f.x * sx, py = f.y * sy;
+    inst.windDir = dir;
+    inst.bendMax = bendMax;
+
+    /* very subtle highlight of the touched flower only */
+    if (inst.headEl) {
+      inst.headEl.style.filter = 'brightness(1.14) saturate(1.06)';
+      inst.timers.push(setTimeout(() => { if (inst.headEl) inst.headEl.style.filter = ''; }, 480));
+      inst.tremble = anim(inst.headEl, [
+        { transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }
+      ], { duration: 220, easing: 'ease-out' });
+    }
+
+    /* gentle magical breeze blowing through this flower */
+    spawnGust(px, py, dir, isMobile() ? 4 : 7);
+    spawnBurst(px, py, 4, 34, ['spark', 'white']);
+
+    /* 1-2: the flower leans, the stem bends, petals begin to shake */
+    inst.bend = anim(inst.bendEl, [
+      { transform: bt(0), easing: 'ease-out' },
+      { transform: bt(dir * 3.2), offset: .24, easing: 'ease-in-out' },
+      { transform: bt(dir * 8.5), offset: .52, easing: 'ease-in-out' },
+      { transform: bt(bendMax * .82), offset: .8, easing: 'ease-in' },
+      { transform: bt(bendMax) }
+    ], { duration: BEND_MS, easing: 'ease-in-out', fill: 'forwards' });
+    if (inst.stemAnimEl) {
+      inst.stemBend = anim(inst.stemAnimEl, [
+        { transform: 'rotate(0deg)', easing: 'ease-out' },
+        { transform: 'rotate(' + f1(dir * 3.2) + 'deg)', offset: .24, easing: 'ease-in-out' },
+        { transform: 'rotate(' + f1(dir * 8.5) + 'deg)', offset: .52, easing: 'ease-in-out' },
+        { transform: 'rotate(' + f1(bendMax * .82) + 'deg)', offset: .8, easing: 'ease-in' },
+        { transform: 'rotate(' + f1(bendMax) + 'deg)' }
+      ], { duration: BEND_MS, easing: 'ease-in-out', fill: 'forwards' });
+    }
+    /* a first petal or two shakes loose right away */
+    spawnFallingPetals(px, py, dir, 2);
+
+    inst.state = 'BLOWING';
+    inst.timers.push(setTimeout(() => startFall(inst), BEND_MS));
+  }
+
+  function startFall(inst) {
+    if (inst.state !== 'BLOWING') return;
+    inst.state = 'FALLING';
+    const f = inst.cfg;
+    const dir = inst.windDir || 1;
+    const px = f.x * sx, py = f.y * sy;
+    const dx = dir * (isMobile() ? 95 : 125) * (.8 + Math.random() * .9); /* random trajectory */
+    const lift = 16 + Math.random() * 30;
+    const drop = 240 + Math.random() * 100;
+    const spin = dir * (60 + Math.random() * 65);
+    const T = v => f1(v) + 'px';
+
+    /* remember the exact slot, then detach: the flower keeps its
+       real geometry but travels above everything while it falls */
+    inst.slotEl = inst.el.nextSibling;
+    inst.stemSlotEl = inst.stemEl || null;      /* old stem: the fresh one grows beside it */
+    if (flyLayer) flyLayer.appendChild(inst.el);
+    inst.el.classList.add('fbb-flying');
+
+    /* 4-8: detach and travel away on a curved downward path */
+    inst.flight = anim(inst.posEl, [
+      { transform: 'translate(' + T(f.x) + ', ' + T(f.y) + ') rotate(0deg) scale(1)', opacity: 1, offset: 0, easing: 'cubic-bezier(.35,.5,.45,1)' },
+      { transform: 'translate(' + T(f.x + dx * .1) + ', ' + T(f.y - lift) + ') rotate(' + f1(spin * .16) + 'deg) scale(.97)', opacity: 1, offset: .15, easing: 'cubic-bezier(.42,.34,.6,1)' },
+      { transform: 'translate(' + T(f.x + dx * .4) + ', ' + T(f.y + drop * .12) + ') rotate(' + f1(spin * .5) + 'deg) scale(.85)', opacity: .95, offset: .42, easing: 'cubic-bezier(.5,.08,.75,.5)' },
+      { transform: 'translate(' + T(f.x + dx * .72) + ', ' + T(f.y + drop * .45) + ') rotate(' + f1(spin * .82) + 'deg) scale(.66)', opacity: .7, offset: .7, easing: 'cubic-bezier(.55,.1,.8,.55)' },
+      { transform: 'translate(' + T(f.x + dx) + ', ' + T(f.y + drop) + ') rotate(' + f1(spin) + 'deg) scale(.44)', opacity: 0, offset: 1 }
+    ], { duration: fallDuration(), fill: 'forwards' });
+    inst.flight.onfinish = () => cleanupFlight(inst);
+    inst.timers.push(setTimeout(() => cleanupFlight(inst), fallDuration() + 400));
+
+    /* 6-9: petals separate and float down, glowing specks follow it */
+    spawnFallingPetals(px, py, dir, isMobile() ? 4 : 7 + Math.floor(Math.random() * 3));
+    spawnFallGlow(px, py, dir, isMobile() ? 3 : 6);
+    inst.timers.push(setTimeout(() => spawnFallingPetals((f.x + dx * .5) * sx, (f.y + drop * .3) * sy, dir, 2), 700));
+    inst.timers.push(setTimeout(() => spawnFallGlow((f.x + dx * .6) * sx, (f.y + drop * .4) * sy, dir, 3), 1100));
+
+    /* the empty stem droops over and fades away */
+    if (inst.stemAnimEl && inst.stemEl) {
+      inst.stemWilt = anim(inst.stemAnimEl, [
+        { transform: 'rotate(' + f1(inst.bendMax) + 'deg)', opacity: 1 },
+        { transform: 'rotate(' + f1(inst.bendMax * 3.2) + 'deg)', opacity: 0 }
+      ], { duration: 680, easing: 'ease-in', fill: 'forwards' });
+      inst.stemWilt.onfinish = () => {
+        try { inst.stemWilt.cancel(); } catch (e) {}
+        if (inst.stemEl && inst.stemEl.parentNode) inst.stemEl.parentNode.removeChild(inst.stemEl);
+      };
+    }
+
+    /* MOST IMPORTANT: the replacement starts growing THIS frame */
+    startRegrow(inst);
+  }
+
+  function startRegrow(inst) {
+    inst.state = 'REGENERATING';
+    const f = inst.cfg;
+
+    /* fresh stem growing from the exact same base */
+    const stem = buildFreshStem(f, inst.stemSlotEl);
+    /* fresh flower head at the exact original position, keeping
+       the original z-order inside the bouquet */
+    const wrap = buildFreshFlower(f, inst.slotEl);
+    const posEl = wrap.querySelector('.fbb-fpos');
+    const bendEl = wrap.querySelector('.fbb-fbend');
+    const headEl = wrap.querySelector('.fbb-fhead');
+    const petals = wrap.querySelectorAll('.fbb-lp');
+    const rings = wrap.querySelectorAll('.fbb-rr');
+    const fades = wrap.querySelectorAll('.fbb-rfade');
+    const centers = wrap.querySelectorAll('.fbb-rcenter');
+    const core = wrap.querySelector('.fbb-lcore');
+
+    /* the slot is taken again immediately — never empty, never doubled */
+    const fresh = {
+      id: f.id, cfg: f, state: 'REGENERATING', el: wrap,
+      posEl: posEl, bendEl: bendEl, headEl: headEl,
+      stemEl: stem.wrap, stemAnimEl: stem.animEl,
+      timers: [], flight: null, bend: null, stemBend: null, tremble: null, stemWilt: null,
+      cleaned: false, windDir: 1, bendMax: 0, slotEl: null, stemSlotEl: null
+    };
+    flowerInstances.set(f.id, fresh);
+
+    if (reduceMotion || !canAnimate) { fresh.state = 'IDLE'; return; }
+
+    const grows = [];
+    /* 0-200ms: a tiny green stem emerges  ·  200-450ms: it grows, leaves unfold */
+    if (stem.animEl) {
+      grows.push(anim(stem.animEl, [
+        { transform: 'scale(1, 0.04)', offset: 0 },
+        { transform: 'scale(1, 0.34)', offset: 200 / 450, easing: 'cubic-bezier(.3,.9,.4,1)' },
+        { transform: 'scale(1, 1)', offset: 1 }
+      ], { duration: 450, easing: 'cubic-bezier(.3,.85,.4,1)', fill: 'both' }));
+      if (stem.leafEl) {
+        stem.leafEl.style.transformBox = 'fill-box';
+        stem.leafEl.style.transformOrigin = '50% 100%';
+        grows.push(anim(stem.leafEl, [
+          { transform: 'scale(0) rotate(-30deg)', opacity: 0 },
+          { transform: 'scale(1.12) rotate(5deg)', opacity: 1, offset: .72 },
+          { transform: 'scale(1) rotate(0deg)', opacity: 1 }
+        ], { duration: 260, delay: 300, easing: EASE_BLOOM, fill: 'both' }));
+      }
+    }
+    /* 450-750ms: a small bud appears at the top of the stem */
+    grows.push(anim(headEl, [
+      { transform: 'scale(.14)', opacity: 0, offset: 0 },
+      { transform: 'scale(.2)', opacity: 1, offset: .3, easing: 'ease-out' },
+      { transform: 'scale(.3)', opacity: 1, offset: 1 }
+    ], { duration: 300, delay: 450, easing: 'ease-in-out', fill: 'both' }));
+    /* 750-1000ms: the bud opens petal by petal */
+    if (f.kind === 'lily') {
+      petals.forEach((el, i) => {
+        el.style.transformBox = 'fill-box';
+        el.style.transformOrigin = '50% 100%';
+        grows.push(anim(el, [
+          { transform: 'scale(.22)', opacity: 0 },
+          { transform: 'scale(.6)', opacity: 1, offset: .3 },
+          { transform: 'scale(1.07)', offset: .74 },
+          { transform: 'scale(1)', opacity: 1 }
+        ], { duration: 300, delay: 750 + i * 30, easing: EASE_BLOOM, fill: 'both' }));
+      });
+      if (core) grows.push(anim(core, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 880, fill: 'both' }));
+    } else {
+      fades.forEach(el => grows.push(anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 760, fill: 'both' }))); 
+      rings.forEach((el, i) => {
+        el.style.transformBox = 'fill-box';
+        el.style.transformOrigin = '50% 50%';
+        grows.push(anim(el, [
+          { transform: 'scale(.18)', opacity: .5 },
+          { transform: 'scale(1.08)', opacity: 1, offset: .72 },
+          { transform: 'scale(1)', opacity: 1 }
+        ], { duration: 290, delay: 750 + i * 42, easing: EASE_BLOOM, fill: 'both' }));
+      });
+      centers.forEach(el => grows.push(anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 930, fill: 'both' })));
+    }
+
+    /* a little magic dust as the bud opens */
+    fresh.timers.push(setTimeout(() => spawnBurst(f.x * sx, f.y * sy, isMobile() ? 4 : 7, 44, ['spark', 'white']), 780));
+
+    /* freeze the finished flower, release the animations, allow
+       the next touch — infinite regeneration, zero accumulation */
+    fresh.timers.push(setTimeout(() => {
+      try {
+        if (stem.animEl) stem.animEl.style.transform = 'none';
+        if (stem.leafEl) { stem.leafEl.style.transform = 'none'; stem.leafEl.style.opacity = '1'; }
+        headEl.style.transform = 'none';
+        headEl.style.opacity = '1';
+        petals.forEach(el => { el.style.transform = 'none'; el.style.opacity = '1'; });
+        rings.forEach(el => { el.style.transform = 'none'; el.style.opacity = '1'; });
+        fades.forEach(el => { el.style.opacity = '1'; });
+        centers.forEach(el => { el.style.opacity = '1'; });
+        if (core) core.style.opacity = '1';
+        releaseGrowAnims(grows);
+      } catch (e) {}
+      fresh.state = 'IDLE';
+    }, GROW_DONE_MS));
+  }
+
+  function instantRegrow(inst) {
+    /* reduced-motion / no-WAAPI fallback: a quiet, instant swap */
+    const f = inst.cfg;
+    const slotEl = inst.el.nextSibling;
+    const oldStemEl = inst.stemEl || null;
+    if (inst.el.parentNode) inst.el.parentNode.removeChild(inst.el);
+    if (inst.stemEl && inst.stemEl.parentNode) inst.stemEl.parentNode.removeChild(inst.stemEl);
+    const stem = buildFreshStem(f, oldStemEl);
+    const wrap = buildFreshFlower(f, slotEl);
+    flowerInstances.set(f.id, {
+      id: f.id, cfg: f, state: 'IDLE', el: wrap,
+      posEl: wrap.querySelector('.fbb-fpos'),
+      bendEl: wrap.querySelector('.fbb-fbend'),
+      headEl: wrap.querySelector('.fbb-fhead'),
+      stemEl: stem.wrap, stemAnimEl: stem.animEl,
+      timers: [], flight: null, bend: null, stemBend: null, tremble: null, stemWilt: null,
+      cleaned: false, windDir: 1, bendMax: 0, slotEl: null, stemSlotEl: null
+    });
+  }
+
+  function cleanupFlight(inst) {
+    if (inst.cleaned) return;
+    inst.cleaned = true;
+    inst.timers.forEach(clearTimeout);
+    inst.timers.length = 0;
+    [inst.flight, inst.bend, inst.stemBend, inst.tremble].forEach(a => { try { if (a) a.cancel(); } catch (e) {} });
+    try { if (inst.stemWilt) inst.stemWilt.cancel(); } catch (e) {}
+    if (inst.el && inst.el.parentNode) inst.el.parentNode.removeChild(inst.el);
+    if (inst.stemEl && inst.stemEl.parentNode) inst.stemEl.parentNode.removeChild(inst.stemEl);
+  }
+
+  /* exact-flower hit detection: pointer events on the SVG heads */
+  host.addEventListener('pointerdown', e => {
+    if (!revealed) return;
+    const t = e.target;
+    if (!t || typeof t.closest !== 'function') return;
+    const el = t.closest('.fbb-flower');
+    if (!el || !el.isConnected || (el.closest && el.closest('.fbb-fly'))) return;
+    const inst = flowerInstances.get(el.getAttribute('data-flower-id'));
+    if (!inst || inst.state !== 'IDLE' || inst.el !== el) return;
+    touchFlower(inst);
+  }, { passive: true });
 
   /* ============================================================
      3. CANVAS LAYERS — particles in front, butterflies behind/front
@@ -525,6 +910,23 @@
     }
   }
 
+  /* v3 helpers for the magical touch */
+  function spawnGust(x, y, dir, n) {          /* a soft breeze streaking through */
+    for (let i = 0; i < n; i++) {
+      spawn({ kind: 'spark', x: x - dir * rr(6, 44), y: y + rr(-30, 24), vx: dir * rr(30, 64), vy: rr(-14, 10), life: 0, max: rr(380, 760), size: rr(2, 4.6), seed: Math.random() * 9, sprite: Math.random() < .6 ? spWhite : spBlue });
+    }
+  }
+  function spawnFallingPetals(x, y, dir, n) { /* petals that detach and drift DOWN */
+    for (let i = 0; i < n; i++) {
+      spawn({ kind: 'petal', x: x + rr(-16, 16), y: y + rr(-12, 16), vx: dir * rr(6, 26) + rr(-12, 12), vy: rr(-34, -2), grav: rr(.045, .085), life: 0, max: rr(2400, 4400), size: rr(4.5, 8.5), rot: Math.random() * 6.28, vr: rr(-2.6, 2.6), seed: Math.random() * 9, color: ['#f6b7ca', '#ef9ab6', '#fbd3dd', '#e083a8'][Math.floor(Math.random() * 4)] });
+    }
+  }
+  function spawnFallGlow(x, y, dir, n) {      /* tiny glowing specks around the falling flower */
+    for (let i = 0; i < n; i++) {
+      spawn({ kind: 'spark', x: x + rr(-20, 20), y: y + rr(-16, 18), vx: dir * rr(4, 22) + rr(-10, 10), vy: rr(-20, 6), grav: rr(.02, .05), life: 0, max: rr(900, 2000), size: rr(2.5, 5.5), seed: Math.random() * 9, sprite: Math.random() < .5 ? spGold : (Math.random() < .5 ? spPink : spWhite) });
+    }
+  }
+
   function drawHeart(ctx, s) {
     ctx.beginPath();
     ctx.moveTo(0, s * .8);
@@ -560,6 +962,7 @@
         continue;
       }
       /* shared gentle physics */
+      if (p.grav) p.vy = Math.min((p.vy || 0) + p.grav * dt / 16, 80);
       const sway = Math.sin(timeSec * .0012 + p.seed) * (p.kind === 'petal' ? 14 : 6) * dt / 16;
       p.x += (p.vx + sway) * dt / 16;
       p.y += p.vy * dt / 16;
@@ -972,7 +1375,7 @@
   /* keyboard accessibility for the stage itself */
   stage.tabIndex = 0;
   stage.setAttribute('role', 'button');
-  stage.setAttribute('aria-label', 'Touch the bouquet for a little birthday magic');
+  stage.setAttribute('aria-label', 'Touch any flower and it blows away on a breeze while a new one grows right back');
   stage.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bloomPulse(); }
   });
@@ -1034,4 +1437,19 @@
   } catch (err) {
     console.error('Forever Bloom bouquet failed to start', err);
   }
+
+  /* debug/validation hook (harmless in production) */
+  try {
+    window.__fbbDebug = {
+      version: '20261221-1',
+      buildSVG: buildSVG,
+      flowerMarkup: flowerMarkup,
+      stemMarkup: stemMarkup,
+      flowerInner: flowerInner,
+      stemInner: stemInner,
+      cfgs: flowerCfgs,
+      states: () => { const o = {}; flowerInstances.forEach((v, k) => { o[k] = v.state; }); return o; },
+      size: () => flowerInstances.size
+    };
+  } catch (e) {}
 })();

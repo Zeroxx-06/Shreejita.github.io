@@ -1,8 +1,11 @@
 /* ============================================================
-   FOREVER BLOOM — cinematic birthday bouquet component
+   FOREVER BLOOM — cinematic birthday bouquet component (v3)
    Mounted inside the hero (.hero-art), exactly where the old
    flower display used to live. Scoped under .hero so it never
    touches the rest of the website styles.
+
+   v3: individual flowers are touch-interactive — each one can
+   be blown away by a breeze and instantly regrow in place.
    ============================================================ */
 
 /* ---- stage layout inside the hero art column ---- */
@@ -56,6 +59,21 @@
 /* keep the caption above the paper tip */
 .hero-art-caption { z-index: 4; }
 
+/* ---- v3: individual flower touch interaction ----
+   The SVG host itself stays click-through (so the stage-wide
+   magic still works), but every flower head is a live target. */
+.fbb-svg-host .fbb-flower {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.fbb-svg-host .fbb-stem { pointer-events: none; }
+/* a flower that is already flying away is no longer touchable */
+.fbb-svg-host .fbb-fly .fbb-flower {
+  pointer-events: none !important;
+  cursor: default;
+}
+.fbb-flying { will-change: transform, opacity; }
+
 /* ---- idle life (only active once the reveal finished) ---- */
 .hero.fbb-idle .fbb-stage-inner { animation: fbbFloat 6.8s ease-in-out infinite alternate; }
 @keyframes fbbFloat {
@@ -91,6 +109,13 @@
   from { transform: translateY(-2px) rotate(-.35deg); }
   to   { transform: translateY(2px) rotate(.4deg); }
 }
+/* roses get their own gentle idle bob too (v3) */
+.fbb-rose {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+}
+.hero.fbb-idle .fbb-rose { animation: fbbBob 9.2s ease-in-out infinite alternate; }
+.hero.fbb-idle .fbb-rose:nth-of-type(2n) { animation-duration: 8.1s; animation-delay: -3.4s; }
 
 /* ---- responsive ---- */
 @media (max-width: 850px) {
