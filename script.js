@@ -746,6 +746,8 @@ function initBirthdayVideoIntro() {
   if(!overlay||!video)return;
   let finished=false;
   const sound=$('#birthdayIntroSound'),skip=$('#birthdayIntroSkip');
+  // Sound is attempted automatically; remove the manual enable-sound control.
+  if(sound)sound.hidden=true;
   const finishIntro=()=>{
     if(finished)return;finished=true;
     markIntroDone();
@@ -782,14 +784,19 @@ function initBirthdayVideoIntro() {
     catch(_){video.controls=true;sound.textContent='Tap play to start video';}
   });
   const attempt=async()=>{
-    try{video.muted=false;video.volume=1;await video.play();if(sound){sound.textContent='♫ Sound on';sound.classList.add('is-enabled');}}
+    // Request audible autoplay immediately when the page opens.
+    video.muted=false;video.defaultMuted=false;video.volume=1;
+    try{await video.play();}
     catch(_){
+      // If the browser blocks sound autoplay, keep trying on the first visitor interaction.
       video.muted=true;
-      try{await video.play();if(sound)sound.textContent='♫ Enable sound';}
-      catch(__){
-        video.controls=true;
-        if(sound)sound.textContent='Tap play to start video';
-      }
+      try{await video.play();}catch(__){video.controls=true;}
+      const enableOnGesture=()=>{
+        video.muted=false;video.volume=1;
+        video.play().catch(()=>{});
+        ['pointerdown','keydown','touchstart'].forEach(type=>document.removeEventListener(type,enableOnGesture));
+      };
+      ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,enableOnGesture,{once:true,passive:true}));
     }
   };
   if(sound)sound.hidden=false;
