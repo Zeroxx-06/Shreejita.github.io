@@ -118,7 +118,7 @@ async function loadMedia() {
   for (const key of mediaKeys) {
     try {
       const stored=await mediaGet(key);
-      const value=key==='child'?'Baby%20suzu%201.jpg':(stored || (CONFIG.media && CONFIG.media[key]) || (key==='child'?(CONFIG.media||{}).childhood:key==='now'?(CONFIG.media||{}).current:''));
+      const value=key==='child'?'Baby%20suzu%201.jpg':key==='now'?'Suzu%202.jpg':(stored || (CONFIG.media && CONFIG.media[key]) || (key==='now'?(CONFIG.media||{}).current:''));
       if (!value) continue;
       state[key]=value;
       if(key==='child'||key==='now') renderPortrait(key,value);
@@ -310,7 +310,8 @@ function initTimeline() {
       5:{src:'Suzu%205.png',alt:'Shreejita at five years old'},
       10:{src:'Suzu%2010.png',alt:'Shreejita at ten years old'},
       12:{src:'Suzu%2012.png',alt:'Shreejita at twelve years old'},
-      14:{src:'Suzu%2014.png',alt:'Shreejita at fourteen years old'}
+      14:{src:'Suzu%2014.png',alt:'Shreejita at fourteen years old'},
+      18:{src:'Suzu%202.jpg',alt:'Shreejita at eighteen years old'}
     };
     const memory=agePhotos[index+1];
     if(memory){
