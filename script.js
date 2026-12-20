@@ -307,7 +307,7 @@ function initTimeline() {
     if(index===0){
       const photo=document.createElement('img');
       photo.className='timeline-first-year-photo';
-      photo.src='year-01.webp';
+      photo.src='Baby%20suzu%201.jpg';
       photo.alt='Shreejita at one year old';
       photo.loading='lazy';
       photo.decoding='async';
