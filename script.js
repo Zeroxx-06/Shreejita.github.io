@@ -392,25 +392,29 @@ function initPhotoEffects() {
 function initUploads() { $$('[data-upload]').forEach(input=>input.addEventListener('change',()=>handleUpload(input))); }
 function initMusic() {
   const button=$('#musicToggle'),audio=$('#backgroundAudio');if(!audio)return;
-  // Start the soundtrack as soon as the page opens. Keep it running through
-  // the intro and into the main site; loop prevents a gap at the end of the file.
+  // Keep the website soundtrack silent until the birthday intro has fully ended.
   let userPaused=false;
-  audio.loop=true;audio.preload='auto';audio.volume=0.12;audio.muted=false;
+  let introFinished=false;
+  audio.loop=true;audio.preload='auto';audio.volume=0.12;audio.muted=true;
   const syncButton=()=>{if(button)button.textContent=audio.paused?'♪':'Ⅱ';};
   const startMusic=()=>{
-    if(userPaused)return;
+    if(userPaused||!introFinished)return;
     audio.muted=false;audio.volume=0.12;
-    const playPromise=audio.play();
-    if(playPromise&&typeof playPromise.catch==='function')playPromise.then(syncButton).catch(()=>syncButton());
+    const p=audio.play();
+    if(p&&typeof p.then==='function')p.then(syncButton).catch(syncButton);
   };
-  startMusic();
-  // If autoplay is denied, start at the earliest permitted visitor interaction.
-  const retryStart=()=>{if(!userPaused)startMusic();};
+  // Called only by the intro completion handler.
+  window.startBirthdayBackgroundMusic=()=>{
+    introFinished=true;
+    startMusic();
+  };
+  // Retry only after the intro has finished, if browser autoplay was blocked.
+  const retryStart=()=>{if(introFinished&&!userPaused&&audio.paused)startMusic();};
   ['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,retryStart,{passive:true}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryStart();});
   audio.addEventListener('play',syncButton);
   audio.addEventListener('pause',syncButton);
-  audio.addEventListener('ended',()=>{if(!userPaused){audio.currentTime=0;startMusic();}});
+  audio.addEventListener('ended',()=>{if(introFinished&&!userPaused){audio.currentTime=0;startMusic();}});
   if(button)button.addEventListener('click',()=>{
     if(audio.paused){userPaused=false;startMusic();}
     else{userPaused=true;audio.pause();}
@@ -765,12 +769,9 @@ function initBirthdayVideoIntro() {
   const finishIntro=()=>{
     if(finished)return;finished=true;
     markIntroDone();
-    // Keep the same background track running; do not restart it at the intro transition.
-    const backgroundAudio=$('#backgroundAudio');
-    if(backgroundAudio){
-      backgroundAudio.loop=true;backgroundAudio.volume=0.12;backgroundAudio.muted=false;
-      if(backgroundAudio.paused)backgroundAudio.play().catch(()=>{});
-      const musicButton=$('#musicToggle');if(musicButton&&!backgroundAudio.paused)musicButton.textContent='Ⅱ';
+    // Start the website soundtrack only after the intro has completely finished.
+    if(typeof window.startBirthdayBackgroundMusic==='function'){
+      window.startBirthdayBackgroundMusic();
     }
     try{video.pause();}catch(_){}
     const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
