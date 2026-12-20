@@ -392,9 +392,13 @@ function initPhotoEffects() {
 function initUploads() { $$('[data-upload]').forEach(input=>input.addEventListener('change',()=>handleUpload(input))); }
 function initMusic() {
   const button=$('#musicToggle'),audio=$('#backgroundAudio');if(!button||!audio)return;
+  // Keep the birthday soundtrack subtle and unobtrusive.
+  audio.volume=0.12;
+  const playMusic=()=>audio.play().then(()=>{button.textContent='Ⅱ';}).catch(()=>{button.textContent='♪';});
+  // Browsers may block autoplay until the visitor interacts with the page.
+  playMusic();
   button.addEventListener('click',()=>{
-    if(!audio.src){toast('Add your own music in Personalize first.');return;}
-    if(audio.paused)audio.play().then(()=>{button.textContent='Ⅱ';}).catch(()=>toast('Tap again to allow music playback.'));
+    if(audio.paused)playMusic();
     else{audio.pause();button.textContent='♪';}
   });
   audio.addEventListener('play',()=>{button.textContent='Ⅱ';});
