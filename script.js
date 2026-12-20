@@ -773,8 +773,16 @@ function initBirthdayVideoIntro() {
     if(typeof window.startBirthdayBackgroundMusic==='function'){
       window.startBirthdayBackgroundMusic();
     }
-    try{video.pause();}catch(_){}
-    const backdrop=$('.birthday-video-backdrop',overlay);if(backdrop)try{backdrop.pause();}catch(_){}
+    // Stop and reset every intro audio source immediately before revealing the site.
+    try{video.pause();video.muted=true;video.volume=0;video.currentTime=0;}catch(_){}
+    const backdrop=$('.birthday-video-backdrop',overlay);
+    if(backdrop){
+      try{backdrop.pause();backdrop.muted=true;backdrop.volume=0;backdrop.currentTime=0;}catch(_){}
+    }
+    // Explicitly stop any intro-only audio element; do not touch the website soundtrack.
+    overlay.querySelectorAll('audio,video').forEach(media=>{
+      try{media.pause();media.muted=true;media.volume=0;media.currentTime=0;}catch(_){}
+    });
     overlay.classList.add('is-leaving');
     const remove=()=>{if(overlay.isConnected)overlay.remove();};
     overlay.addEventListener('transitionend',remove,{once:true});setTimeout(remove,1500);
