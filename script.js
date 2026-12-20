@@ -304,7 +304,17 @@ function initTimeline() {
     const item=document.createElement('article');item.className='timeline-item reveal';item.dataset.age=String(index+1);item.style.setProperty('--chapter-delay',((index%4)*.16)+'s');
     const age=document.createElement('div');age.className='timeline-age';age.textContent=String(index+1).padStart(2,'0');
     const heading=document.createElement('h3');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=copy;
-    item.append(age,heading,paragraph);container.append(item);
+    if(index===0){
+      const photo=document.createElement('img');
+      photo.className='timeline-first-year-photo';
+      photo.src='year-01.webp';
+      photo.alt='Shreejita at one year old';
+      photo.loading='lazy';
+      photo.decoding='async';
+      photo.style.cssText='display:block;width:min(100%,260px);aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:14px;margin:14px 0 16px;border:1px solid rgba(255,239,245,.18);box-shadow:0 12px 30px rgba(0,0,0,.22)';
+      item.append(age,heading,photo,paragraph);
+    }else item.append(age,heading,paragraph);
+    container.append(item);
   });
   buildTimelineRoute();
   animateChapterMessages();
