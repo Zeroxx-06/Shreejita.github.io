@@ -992,6 +992,11 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
 
       status.progress = clamp((u - route[0].cy) / Math.max(1, lastW.cy - route[0].cy), 0, 1);
       status.state = revealK < 1 ? 'revealing' : (atEnd ? 'finale' : 'flying');
+      /* live telemetry — screen-space position of the character */
+      status.px = Number.isFinite(pos.x) ? Math.round(pos.x + vw * 0.5) : 'NaN';
+      status.py = Number.isFinite(pos.y) ? Math.round(vh * 0.5 - pos.y) : 'NaN';
+      status.ty = Number.isFinite(target.y) ? Math.round(vh * 0.5 - target.y) : 'NaN';
+      status.visible = parts.root.visible;
       renderer.render(scene, camera);
     }
 
