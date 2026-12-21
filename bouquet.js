@@ -1403,7 +1403,8 @@
     });
     moClass.observe(intro, { attributes: true, attributeFilter: ['class'] });
     moBody.observe(document.body, { childList: true });
-    window.setTimeout(fire, 25000);
+    // No arbitrary timeout: the bouquet reveal waits for the real intro
+    // dismissal (video ended, Skip pressed, or a media-load error).
   }
 
   /* ============================================================
