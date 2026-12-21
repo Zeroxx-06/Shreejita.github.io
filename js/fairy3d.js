@@ -697,9 +697,12 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
 
     function collectRoute() {
       route.length = 0;
-      /* 1 — the Chapter 18 photograph (reveal happens here) */
-      const item18 = items[17];
-      if (item18) addWaypoint(item18, item18.querySelector('.timeline-memory-photo') || item18, -1, false);
+      /* 1 — the Chapter 18 photograph (reveal happens here); re-queried
+         live so a DOM rebuild by the site script can never strand us
+         with detached nodes */
+      const liveItems = qa('.timeline-item');
+      const item18 = liveItems[17] || items[17];
+      if (item18 && item18.isConnected) addWaypoint(item18, item18.querySelector('.timeline-memory-photo') || item18, -1, false);
       /* 2 — end of the timeline */
       addWaypoint(q('.timeline-end'), null, 1, false);
       /* 3+4 — the two portrait frames */
@@ -951,7 +954,10 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
       } else idleT = 0;
       target.set(
         p.x - vw * 0.5 + Math.sin(now * 0.0011) * 3 + driftX,
-        vh * 0.5 - (p.y - sy) + Math.sin(now * 0.0017) * 5 + driftY,
+        /* screen-space clamp: at the route extremes the anchor can sit
+           near/above the viewport edge (page footer, reveal start) —
+           keep her gliding in the middle band so she is always seen */
+        clamp(vh * 0.5 - (p.y - sy) + Math.sin(now * 0.0017) * 5 + driftY, vh * 0.14, vh * 0.86),
         26 + Math.sin(now * 0.0013) * 2
       );
 
@@ -1033,13 +1039,10 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
       }
     }
     function watch() {
-      const dh = document.documentElement.scrollHeight;
-      const gr = q('#giftReveal');
-      const grh = gr ? gr.hidden : null;
-      if (dh !== lastDocH || grh !== lastRevealHidden) {
-        lastDocH = dh; lastRevealHidden = grh;
-        collectRoute();
-      }
+      /* recompute unconditionally — the live layout can shift at any
+         time (photos/videos loading, gift reveal unlocking) and stale
+         anchor positions would silently misplace the whole route */
+      collectRoute();
     }
     function disposeAll() {
       if (disposed) return;
