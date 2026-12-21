@@ -665,6 +665,17 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
     const qa = s => Array.from(document.querySelectorAll(s));
     let lastDocH = -1, lastRevealHidden = null;
 
+    /* the site JS may swap/hide anchors after load (e.g. the final photo
+       placeholder is display:none once the real photo is placed) —
+       pick the first anchor that is actually rendered */
+    function firstVisible(sels) {
+      for (let i = 0; i < sels.length; i++) {
+        const el = q(sels[i]);
+        if (el && el.getBoundingClientRect().height > 2) return el;
+      }
+      return null;
+    }
+
     function pageCenterY(el) {
       let y = 0, n = el;
       while (n) { y += n.offsetTop; n = n.offsetParent; }
@@ -675,6 +686,7 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
       if (!el) return;
       const target = burstEl || el;
       const r = target.getBoundingClientRect();
+      if (r.height < 2) return; /* display:none / collapsed anchor — never let it collapse the route */
       const cx = r.left + r.width * 0.5 + window.scrollX;
       const cy = pageCenterY(target);
       const off = isMobile() ? 34 : 66;
@@ -704,8 +716,10 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
       /* 8 — the gift reveal, only once it is unlocked */
       const gr = q('#giftReveal');
       if (gr && !gr.hidden) addWaypoint(gr.querySelector('.reveal-content') || gr, null, 1, false);
-      /* 9 — the final photo (big burst + wave) */
-      const fin = q('#finalPhotoPlaceholder') || q('#finalPhoto') || q('#finale');
+      /* 9 — the final photo (big burst + wave). The placeholder is
+         display:none once the real photo is placed, so prefer it only
+         while visible, then the photo itself, then the copy block. */
+      const fin = firstVisible(['#finalPhotoPlaceholder', '#finalPhoto']) || q('.final-copy') || q('#finale');
       addWaypoint(fin, null, -1, true);
       status.waypoints = route.length;
     }
