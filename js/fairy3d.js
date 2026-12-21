@@ -36,6 +36,13 @@
    undefined (callers omit it and the canvas fell back to 128).
    The whole fairy system died at boot and never rendered.
    The size is now resolved once into `s` and used everywhere.
+
+   v20261222-3d3 FIX: boot() passed a NodeList (from
+   querySelectorAll) into startSystem(), whose chapter registry
+   calls items.map(...) — NodeList has no .map, so the fairy
+   crashed a second time right after registering 18 chapters
+   ("TypeError: items.map is not a function"). The list is now
+   converted with Array.from() before use.
    ============================================================ */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1033,7 +1040,7 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
   function boot(tries) {
     const section = document.querySelector('.timeline-section');
     const timelineBox = document.getElementById('timeline');
-    const items = document.querySelectorAll('.timeline-item');
+    const items = Array.from(document.querySelectorAll('.timeline-item')); /* NodeList -> Array: chapter registry uses .map() */
     if (section && timelineBox && items.length >= 18) {
       try { startSystem(section, timelineBox, items); }
       catch (e) { console.error('Fairy 3D failed to start', e); status.mode = 'error'; }
