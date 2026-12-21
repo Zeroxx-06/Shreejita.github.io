@@ -116,6 +116,9 @@ async function mediaClear() {
 }
 async function loadMedia() {
   for (const key of mediaKeys) {
+    // The committed Shreejita soundtrack in index.html is the authoritative
+    // background track. Do not let an older browser-local upload replace it.
+    if (key === 'music') continue;
     try {
       const stored=await mediaGet(key);
       const value=key==='child'?'Baby%20suzu%201.jpg':key==='now'?'Suzu%202.jpg':(stored || (CONFIG.media && CONFIG.media[key]) || (key==='now'?(CONFIG.media||{}).current:''));
@@ -768,6 +771,11 @@ function initBirthdayVideoIntro() {
   // Keep the visitor's Enable sound / Sound on control visible.
   const finishIntro=()=>{
     if(finished)return;finished=true;
+    // Lock the intro controls immediately so a late click cannot restart the
+    // video while its overlay is fading away.
+    if(sound){sound.disabled=true;sound.setAttribute('aria-disabled','true');}
+    if(skip){skip.disabled=true;skip.setAttribute('aria-disabled','true');}
+    video.controls=false;
     markIntroDone();
     // First stop every intro media source. Only after that may the website
     // soundtrack start, preventing even a brief overlap between the two tracks.
