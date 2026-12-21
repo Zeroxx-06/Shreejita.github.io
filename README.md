@@ -8,13 +8,23 @@ https://zeroxx-06.github.io/Shreejita.github.io/
 
 ## Included
 
-- Cinematic envelope opening and starfield intro
-- Programmatic particle bouquet with a small animated butterfly
-- Scroll-revealed 18-year timeline
+- Cinematic birthday video introduction with its own sound control
+- Procedural touch-interactive bouquet (blow a flower away, watch a new one grow back in ~1 second)
+- Scroll-revealed 18-year timeline with photos at ages 1, 5, 10, 12, 14 and 18
+- **3D fairy journey (Three.js):** a genuine 3D fairy with independently
+  animated wings, hair and dress secondary motion, banking flight physics
+  and a full state machine (intro → travel → hover → magic gesture) guides
+  visitors chapter by chapter. Her destinations are computed live from the
+  real DOM positions of the photographs. At every chapter, real 3D hearts
+  (ExtrudeGeometry, InstancedMesh) emerge from *behind* the photograph and
+  blow outward in six directions. The journey ends with an orbit around the
+  age-18 photo and the "18 years of beautiful memories" message.
+  See `assets/models/README.md` to optionally upgrade her to a rigged GLB.
 - Childhood and current portrait canvases with pixel/original toggle
 - Three letter sections, college-day message and interactive digital gift reveal
 - Final portrait scene and replay control
 - Music play/pause, optional secret audio/video message
+- Site-wide touch sparkle magic and cinematic scroll-text animations
 - Responsive layout, reduced-motion support and personalization panel
 - Central `config.js` defaults
 
@@ -33,6 +43,10 @@ For default text, edit `config.js` and commit the changes. Do not commit private
 - `index.html` — page structure
 - `style.css` — visual system, responsive layout and motion
 - `script.js` — interactions, timeline, canvas effects and media handling
+- `bouquet.js` / `bouquet.css` — the touch-interactive flower bouquet
+- `js/fairy3d.js` — the 3D fairy journey controller (Three.js, ES module)
+- `js/hearts3d.js` — the photo-relative 3D heart emission system
+- `assets/models/` — optional drop-in rigged `fairy.glb` (see its README)
 - `config.js` — central personalization defaults
 
 ## Notes
@@ -40,7 +54,7 @@ For default text, edit `config.js` and commit the changes. Do not commit private
 - Music does not autoplay before a visitor interacts.
 - Gift unlock is manual unless a date/time is configured.
 - No paid APIs or backend are required.
-- Google Fonts are loaded externally with system fallbacks.
+- Google Fonts and Three.js (jsDelivr CDN) are loaded externally with graceful fallbacks.
 
 ## Deploy
 
