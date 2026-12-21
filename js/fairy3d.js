@@ -29,6 +29,13 @@
      pooled sparkles, capped DPR, rAF paused when hidden or the
      garden toggle is on, prefers-reduced-motion gets a static
      single-frame render. Everything disposes on teardown.
+
+   v20261222-3d2 FIX: radialTexture() crashed with
+   "Failed to execute 'createRadialGradient' ... non-finite"
+   because the gradient used `size / 2` while `size` may be
+   undefined (callers omit it and the canvas fell back to 128).
+   The whole fairy system died at boot and never rendered.
+   The size is now resolved once into `s` and used everywhere.
    ============================================================ */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -100,15 +107,16 @@ import { createHeartsSystem } from './hearts3d.js?v=20261222-3d1';
 
   /* ---------------- textures ---------------- */
   function radialTexture(inner, outer, size) {
+    const s = size || 128; /* FIX: resolve size once — gradient coords must never be NaN */
     const c = document.createElement('canvas');
-    c.width = c.height = size || 128;
+    c.width = c.height = s;
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
     grad.addColorStop(0, inner);
     grad.addColorStop(0.45, inner);
     grad.addColorStop(1, outer);
     g.fillStyle = grad;
-    g.fillRect(0, 0, size, size);
+    g.fillRect(0, 0, s, s);
     const tex = new THREE.CanvasTexture(c);
     return tex;
   }
